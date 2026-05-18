@@ -14,7 +14,9 @@ const slides = [
     title: 'Lindungi Hak & Kesehatan Seluruh Pekerja',
     description: 'Solusi terpadu untuk memastikan setiap pekerja mendapatkan hak kesehatan dan perlindungan hukum yang layak.',
     ctaText: 'Daftar Sekarang',
-    ctaLink: '/pendaftaran'
+    ctaLink: '/pendaftaran',
+    secondaryCtaText: 'Masuk Sistem',
+    secondaryCtaLink: '/dashboard-admin'
   },
   {
     image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=2080&auto=format&fit=crop',
@@ -22,7 +24,9 @@ const slides = [
     title: 'Pantau Riwayat Kesehatan Secara Digital',
     description: 'Teknologi pelacakan pajanan dan kondisi medis yang akurat untuk deteksi dini Penyakit Akibat Kerja.',
     ctaText: 'Mulai Pelacakan',
-    ctaLink: '/pendaftaran'
+    ctaLink: '/pendaftaran',
+    secondaryCtaText: 'Pelajari Fitur',
+    secondaryCtaLink: '/'
   },
   {
     image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2015&auto=format&fit=crop',
@@ -30,7 +34,9 @@ const slides = [
     title: 'Manajemen Rekam Medis yang Terpercaya',
     description: 'Akses data kesehatan dan riwayat pekerjaan Anda kapan saja dengan sistem keamanan tingkat tinggi.',
     ctaText: 'Lihat Dashboard',
-    ctaLink: '/dashboard-admin'
+    ctaLink: '/dashboard-admin',
+    secondaryCtaText: 'Daftar Baru',
+    secondaryCtaLink: '/pendaftaran'
   },
   {
     image: 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=2070&auto=format&fit=crop',
@@ -38,7 +44,9 @@ const slides = [
     title: 'Pendampingan Kasus dari Ahli Profesional',
     description: 'Dukungan penuh dalam proses verifikasi dan advokasi kasus PAK hingga mendapatkan solusi terbaik.',
     ctaText: 'Konsultasi Gratis',
-    ctaLink: '/pendaftaran'
+    ctaLink: 'https://wa.me/6281234567890?text=Halo%20Tim%20Advokasi%20PAK%2C%20saya%20ingin%20berkonsultasi%20secara%20gratis%20mengenai%20perlindungan%20dan%20hak%20kesehatan%20pekerja.%20Mohon%20panduannya.',
+    secondaryCtaText: 'Hubungi Kami',
+    secondaryCtaLink: 'https://wa.me/6281234567890?text=Halo%20Tim%20Advokasi%20PAK%2C%20saya%20ingin%20menanyakan%20informasi%20lebih%20lanjut.'
   }
 ];
 
@@ -120,16 +128,28 @@ export default function HeroSlider() {
               </p>
 
               <div className="flex flex-col sm:flex-row items-center gap-4">
-                <Link href={slide.ctaLink} className="w-full sm:w-auto">
+                <Link 
+                  href={slide.ctaLink} 
+                  className="w-full sm:w-auto"
+                  target={slide.ctaLink.startsWith('http') ? '_blank' : undefined}
+                  rel={slide.ctaLink.startsWith('http') ? 'noopener noreferrer' : undefined}
+                >
                   <Button size="lg" className="w-full rounded-full px-8 h-14 text-base font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xl shadow-blue-900/40 transition-all hover:scale-105">
                     {slide.ctaText} <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
-                <Link href="/pendaftaran" className="w-full sm:w-auto">
-                  <Button size="lg" variant="outline" className="w-full rounded-full px-8 h-14 text-base font-bold bg-white/10 backdrop-blur-md border-white/20 text-white hover:bg-white/20 transition-all hover:scale-105">
-                    Konsultasi Gratis
-                  </Button>
-                </Link>
+                {slide.secondaryCtaText && slide.secondaryCtaLink && (
+                  <Link 
+                    href={slide.secondaryCtaLink} 
+                    className="w-full sm:w-auto"
+                    target={slide.secondaryCtaLink.startsWith('http') ? '_blank' : undefined}
+                    rel={slide.secondaryCtaLink.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  >
+                    <Button size="lg" variant="outline" className="w-full rounded-full px-8 h-14 text-base font-bold bg-white/10 backdrop-blur-md border-white/20 text-white hover:bg-white/20 transition-all hover:scale-105">
+                      {slide.secondaryCtaText}
+                    </Button>
+                  </Link>
+                )}
               </div>
             </div>
           </div>
