@@ -136,6 +136,7 @@ export default function PendaftaranPekerjaPage() {
     nama_agen_penyalur: '',
     alamat_agen_penyalur: '',
     tanggal_selesai_kontrak: '',
+    tgl_keluar: '',
     jenis_pajanan: '',
     durasi_pajanan: '',
     pajanan_details: {} as Record<string, any>,
@@ -340,8 +341,7 @@ export default function PendaftaranPekerjaPage() {
         if (hasData) {
           setWasRestored(true);
           toast.info("Data pendaftaran dipulihkan dari sesi sebelumnya.", {
-            description: "⚠️ Demi keamanan, silakan unggah kembali dokumen Hasil Medis sebelum mengirim.",
-            duration: 15000,
+            duration: 5000,
           });
         }
       } catch (err) {
@@ -550,7 +550,7 @@ export default function PendaftaranPekerjaPage() {
         allRiwayat.push({
           ...pekerjaanSaatIni,
           nama_perusahaan: pekerjaanSaatIni.nama_perusahaan_baru || pekerjaanSaatIni.nama_perusahaan,
-          tgl_keluar: null, // Current job
+          tgl_keluar: pekerjaanSaatIni.status_pekerjaan !== 'PKWTT' ? (pekerjaanSaatIni.tgl_keluar || null) : null,
           // Masukkan data APD ke dalam informal_data agar tersimpan di DB
           informal_data: {
             tugas_spesifik: pekerjaanSaatIni.tugas_spesifik,
@@ -877,10 +877,7 @@ export default function PendaftaranPekerjaPage() {
               <div>
                 <p className="text-sm font-bold text-amber-900">Sesi Formulir Dipulihkan</p>
                 <p className="text-xs text-amber-700 mt-1 leading-relaxed">
-                  Data teks Anda telah kami muat kembali dari sesi sebelumnya. 
-                  <span className="block mt-1 font-semibold text-amber-800 underline decoration-amber-300">
-                    PENTING: Anda harus mengunggah ulang file bukti/foto (jika ada) karena file tidak dapat disimpan secara otomatis di browser.
-                  </span>
+                  Data teks Anda telah kami muat kembali dari sesi sebelumnya.
                 </p>
               </div>
             </div>
@@ -1240,10 +1237,31 @@ export default function PendaftaranPekerjaPage() {
                           <SelectItem value="PKWTT">PKWTT (Tetap)</SelectItem>
                           <SelectItem value="PKWT">PKWT (Kontrak)</SelectItem>
                           <SelectItem value="Outsourcing">Outsourcing</SelectItem>
-                          <SelectItem value="Harian">Harian Lepas</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
+
+                    <div className="space-y-2">
+                      <Label>Tanggal Masuk</Label>
+                      <Input 
+                        type="date"
+                        className="h-11 block w-full text-slate-500"
+                        value={pekerjaanSaatIni.tgl_masuk}
+                        onChange={(e) => setPekerjaanSaatIni({ ...pekerjaanSaatIni, tgl_masuk: e.target.value })}
+                      />
+                    </div>
+
+                    {pekerjaanSaatIni.status_pekerjaan !== 'PKWTT' && (
+                      <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
+                        <Label>Tanggal Keluar</Label>
+                        <Input 
+                          type="date"
+                          className="h-11 block w-full text-slate-500"
+                          value={pekerjaanSaatIni.tgl_keluar || ''}
+                          onChange={(e) => setPekerjaanSaatIni({ ...pekerjaanSaatIni, tgl_keluar: e.target.value })}
+                        />
+                      </div>
+                    )}
 
                     {pekerjaanSaatIni.status_pekerjaan === 'Outsourcing' && (
                       <>
