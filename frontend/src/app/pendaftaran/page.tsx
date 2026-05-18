@@ -1451,14 +1451,12 @@ export default function PendaftaranPekerjaPage() {
                                     const newR = [...riwayatLalu]; newR[idx].tgl_masuk = e.target.value; setRiwayatLalu(newR);
                                   }} />
                                 </div>
-                                {item.status_pekerjaan !== 'PKWTT' && (
-                                  <div className="space-y-2">
-                                    <Label>Tanggal Keluar</Label>
-                                    <Input type="date" value={item.tgl_keluar} onChange={(e) => {
-                                      const newR = [...riwayatLalu]; newR[idx].tgl_keluar = e.target.value; setRiwayatLalu(newR);
-                                    }} />
-                                  </div>
-                                )}
+                                <div className="space-y-2">
+                                  <Label>Tanggal Keluar</Label>
+                                  <Input type="date" value={item.tgl_keluar} onChange={(e) => {
+                                    const newR = [...riwayatLalu]; newR[idx].tgl_keluar = e.target.value; setRiwayatLalu(newR);
+                                  }} />
+                                </div>
 
                                 <div className="space-y-2 col-span-1 sm:col-span-2">
                                   <Label>Deskripsikan pekerjaan anda</Label>
