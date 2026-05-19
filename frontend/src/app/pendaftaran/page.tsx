@@ -137,6 +137,7 @@ export default function PendaftaranPekerjaPage() {
     nama_agen_penyalur: '',
     alamat_agen_penyalur: '',
     tanggal_selesai_kontrak: '',
+    tgl_keluar: '',
     jenis_pajanan: '',
     durasi_pajanan: '',
     pajanan_details: {} as Record<string, any>,
@@ -341,8 +342,7 @@ export default function PendaftaranPekerjaPage() {
         if (hasData) {
           setWasRestored(true);
           toast.info("Data pendaftaran dipulihkan dari sesi sebelumnya.", {
-            description: "⚠️ Demi keamanan, silakan unggah kembali dokumen Hasil Medis sebelum mengirim.",
-            duration: 15000,
+            duration: 5000,
           });
         }
       } catch (err) {
@@ -1122,7 +1122,7 @@ export default function PendaftaranPekerjaPage() {
                     </div>
 
                     {pekerjaanSaatIni.status_pekerjaan !== 'PKWTT' && (
-                      <div className="space-y-2 animate-in fade-in">
+                      <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
                         <Label>Tanggal Keluar / Rencana Selesai</Label>
                         <Input 
                           type="date"
@@ -1233,7 +1233,6 @@ export default function PendaftaranPekerjaPage() {
                         )}
                       </div>
                     </div>
-
                     {pekerjaanSaatIni.status_pekerjaan === 'Outsourcing' && (
                       <>
                         <div className="space-y-2 animate-in fade-in slide-in-from-top-2">

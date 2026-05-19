@@ -251,9 +251,11 @@ export default function LoginPage() {
           {/* VIEW: WHATSAPP OTP */}
           {isOrganisasi === false && (
             <div className="space-y-4 pt-1 animate-in fade-in slide-in-from-top-2 duration-300">
-              <div className="p-4 bg-emerald-50/50 border border-emerald-100/60 rounded-xl">
-                <p className="text-xs text-emerald-600 font-medium leading-relaxed">
-                  Pekerja non-anggota masuk menggunakan nomor WhatsApp aktif untuk verifikasi kode OTP sekali pakai.
+              <div className={`p-4 rounded-xl border ${isOrganisasi ? 'bg-blue-50/50 border-blue-100/60' : 'bg-emerald-50/50 border-emerald-100/60'}`}>
+                <p className={`text-xs font-medium leading-relaxed ${isOrganisasi ? 'text-blue-600' : 'text-emerald-600'}`}>
+                  {isOrganisasi 
+                    ? "Anggota serikat masuk menggunakan nomor WhatsApp aktif untuk verifikasi kode OTP sekali pakai."
+                    : "Pekerja non-anggota masuk menggunakan nomor WhatsApp aktif untuk verifikasi kode OTP sekali pakai."}
                 </p>
               </div>
 
@@ -275,7 +277,7 @@ export default function LoginPage() {
                   </div>
                   <Button 
                     type="button"
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl py-5 gap-2" 
+                    className={`w-full text-white font-bold rounded-xl py-5 gap-2 ${isOrganisasi ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'}`} 
                     onClick={sendOtpCode}
                     disabled={sendingOtp}
                   >
