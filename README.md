@@ -1,59 +1,115 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Aplikasi Rekam Jejak & Advokasi Penyakit Akibat Kerja (PAK) Terpadu
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi platform terpadu untuk melakukan manajemen data pekerja, perekaman riwayat kesehatan okupasional, pemantauan riwayat pajanan & Alat Pelindung Diri (APD), serta pendampingan (advokasi) kasus Penyakit Akibat Kerja (PAK) dan keselamatan kerja (K3) di Indonesia.
 
-## About Laravel
+Aplikasi ini menggunakan arsitektur modern yang memisahkan **Laravel sebagai API Backend** dan **Next.js (React) sebagai SPA Frontend**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🚀 Fitur Utama Aplikasi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. 🗺️ Peta Interaktif GIS (Sebaran Resiko Pajanan Asbes)
+* Visualisasi pemetaan tingkat resiko pajanan asbes di 32 provinsi di Indonesia.
+* Dilengkapi dengan panel informasi legenda GIS, peta kompas arah angin, skala peta grafis dinamis, serta navigasi interaktif.
+* Level resiko provinsi dipetakan secara dinamis berdasarkan data GeoJSON terstandarisasi.
 
-## Learning Laravel
+### 2. 📋 Sistem Registrasi & Stepper Terpadu
+* Alur pendaftaran pekerja multi-langkah (3-step wizard) yang terintegrasi penuh.
+* Formulir dinamis terstruktur untuk merekam:
+  * **Profil Medis Baseline:** Riwayat penyakit, alergi, riwayat operasi, konsumsi obat-obatan (menggunakan toggle Ya/Tidak).
+  * **Riwayat Pemeriksaan (MCU):** Tanggal, lokasi, nama dokter, dan status pendamping.
+  * **Riwayat Mutasi & Pekerjaan:** Input terpisah untuk *Tahun Mulai* dan *Tahun Selesai* yang dikonversi otomatis ke format penyimpanan database.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 3. ⚖️ Dashboard & Sistem Pelacakan Advokasi Kasus
+* Pemantauan progres alur kasus advokasi (PAK, K3, PHK) secara real-time yang terbagi dalam **6 Fase Utama**:
+  1. Pajanan (Riwayat Pajanan)
+  2. Diagnosis (Persetujuan Dokter)
+  3. Pelaporan (Perusahaan Lapor)
+  4. Penetapan (Penetapan PAK)
+  5. Kompensasi (BPJS Ketenagakerjaan)
+  6. Rehabilitasi (BPJS Kesehatan)
+* Tabel log yang responsif, rapi, dan memiliki fitur penataan pelipatan teks status otomatis (*auto-wrapping*) untuk mencegah tabrakan tampilan.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 4. 📂 Rekam Jejak PAK & Riwayat Pemeriksaan Terstruktur
+* Tabel grid terpadu yang menampilkan riwayat pajanan bahaya & kepatuhan APD lengkap dengan garis pembatas kontras tinggi (*high contrast grid vertical/horizontal lines*).
+* Desain minimalis tanpa kotak foto profil placeholder untuk meningkatkan kebersihan visual.
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## 🛠️ Stack Teknologi
 
-### Premium Partners
+### Backend (Root Directory)
+* **Framework:** Laravel 10.x (PHP 8.x)
+* **Database:** MySQL / MariaDB (Eloquent ORM)
+* **Fitur Utama:** API Resource Controllers, Database Seeders, DomPDF Export.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### Frontend (`/frontend` Directory)
+* **Framework:** Next.js 14 (App Router)
+* **Bahasa:** TypeScript / JavaScript (ES6+)
+* **Styling:** Tailwind CSS & Shadcn UI
+* **Visualisasi Peta:** MapLibre GL / React Map GL
+* **Ikonografi:** Lucide React
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## ⚙️ Cara Menjalankan Aplikasi Secara Lokal
 
-## Code of Conduct
+### 1. Prasyarat Sistem
+Pastikan komputer Anda sudah terinstal:
+* PHP (minimal versi 8.1)
+* Composer
+* Node.js (minimal versi 18)
+* MySQL / MariaDB Server (misalnya menggunakan XAMPP atau Laragon)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 2. Menjalankan Backend Laravel (Root)
+1. Buka terminal pada root project (`data_pak-main`).
+2. Duplikat file konfigurasi `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+3. Sesuaikan koneksi database MySQL Anda pada file `.env` (misal nama database: `data_pak`).
+4. Instal dependensi PHP:
+   ```bash
+   composer install
+   ```
+5. Buat Application Key:
+   ```bash
+   php artisan key:generate
+   ```
+6. Jalankan Migrasi database & Seeders:
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+   *(Tersedia juga Seeder khusus pengujian skala besar: `php artisan db:seed --class=RichWorkerSeeder`)*.
+7. Jalankan server Laravel:
+   ```bash
+   php artisan serve
+   ```
+   *Backend secara default akan berjalan di `http://127.0.0.1:8000`.*
 
-## Security Vulnerabilities
+### 3. Menjalankan Frontend Next.js (`/frontend`)
+1. Buka terminal baru dan masuk ke direktori frontend:
+   ```bash
+   cd frontend
+   ```
+2. Instal dependensi Node.js:
+   ```bash
+   npm install
+   ```
+3. Jalankan server pengembangan Next.js:
+   ```bash
+   npm run dev
+   ```
+   *Frontend secara default akan berjalan di `http://localhost:3000`.*
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## 📁 Struktur Direktori Utama
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+* `/app` — Model, Controller, dan Services Laravel.
+* `/database` — Migrasi database, Seeders, dan Factories.
+* `/routes` — Defini API Backend (`api.php`).
+* `/frontend` — Seluruh kode aplikasi Next.js:
+  * `/src/app` — Halaman & Routing SPA (Dashboard, Advokasi, Pekerja, Pendaftaran).
+  * `/src/components` — Komponen UI Reusable (Peta GIS, Stepper Wizard, Bagan Advokasi).
+  * `/src/data` — Data JSON Statis & GeoJSON Peta Indonesia.
