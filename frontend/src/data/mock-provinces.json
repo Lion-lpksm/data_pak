@@ -2083,7 +2083,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Irian Jaya Timur",
         "province_id": 85,
-        "risk_level": "Low"
+        "risk_level": "Very Low"
       }
     },
     {
@@ -3157,7 +3157,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Gorontalo",
         "province_id": 75,
-        "risk_level": "Very Low"
+        "risk_level": "Low"
       }
     },
     {
@@ -11162,7 +11162,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Maluku",
         "province_id": 82,
-        "risk_level": "Very Low"
+        "risk_level": "Low"
       }
     },
     {
@@ -13288,7 +13288,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Kalimantan Barat",
         "province_id": "34",
-        "risk_level": "Medium"
+        "risk_level": "Very Low"
       }
     },
     {
@@ -16376,7 +16376,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Irian Jaya Tengah",
         "province_id": 84,
-        "risk_level": "Low"
+        "risk_level": "Very Low"
       }
     },
     {
