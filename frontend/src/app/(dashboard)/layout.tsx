@@ -731,9 +731,9 @@ export default function DashboardLayout({
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 mr-8">
                 <span className={cn(
-                  "px-2 py-0.5 rounded-full text-[9px] font-bold",
+                  "px-3 py-1 rounded-full text-[10px] font-bold",
                   user?.role === 'admin' ? "bg-rose-100 text-rose-700" : "bg-sky-100 text-sky-700"
                 )}>
                   {user?.role === 'admin' ? `${pendingCount} Tertunda` : `${pendingCount} Pembaruan`}
