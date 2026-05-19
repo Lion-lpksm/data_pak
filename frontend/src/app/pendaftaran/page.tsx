@@ -137,7 +137,6 @@ export default function PendaftaranPekerjaPage() {
     nama_agen_penyalur: '',
     alamat_agen_penyalur: '',
     tanggal_selesai_kontrak: '',
-    tgl_keluar: '',
     jenis_pajanan: '',
     durasi_pajanan: '',
     pajanan_details: {} as Record<string, any>,
@@ -1143,7 +1142,7 @@ export default function PendaftaranPekerjaPage() {
                           type="button"
                           variant="ghost" 
                           size="sm" 
-                          onClick={() => setPekerjaanSaatIni(prev => ({ ...prev, mutasi_jabatan: [...(prev.mutasi_jabatan || []), { bagian: '', jabatan: '', tahun: '' }] }))}
+                          onClick={() => setPekerjaanSaatIni(prev => ({ ...prev, mutasi_jabatan: [...(prev.mutasi_jabatan || []), { bagian: '', jabatan: '', tahun_mulai: '', tahun_selesai: '', tahun: '' }] }))}
                           className="h-8 px-3 text-xs font-bold text-blue-600 hover:bg-blue-50"
                         >
                           <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Mutasi
