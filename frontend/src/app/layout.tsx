@@ -25,7 +25,7 @@ export default function RootLayout({
       className={`${jakarta.variable} font-sans h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col font-sans bg-[#F8FAFC]">
+      <body className="min-h-full flex flex-col font-sans bg-[#F8FAFC]" suppressHydrationWarning>
         <Providers>
           {children}
         </Providers>

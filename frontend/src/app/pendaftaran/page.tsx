@@ -74,7 +74,7 @@ export default function PendaftaranPekerjaPage() {
       apd_disediakan: '',
       jenis_apd_sendiri: '',
       lokasi_proyek: [''],
-      mutasi_jabatan: [] as { bagian: string; jabatan: string; tahun_mulai: string; tahun_selesai: string }[],
+      mutasi_jabatan: [] as { bagian: string; jabatan: string; tahun_mulai: string; tahun_selesai: string; tahun: string }[],
     }
   });
 
@@ -130,6 +130,7 @@ export default function PendaftaranPekerjaPage() {
     bagian: '',
     jabatan: '',
     tgl_masuk: '',
+    tgl_keluar: '',
     status_karyawan: '',
     deskripsi_pekerjaan: '',
     status_pekerjaan: '',
@@ -150,7 +151,7 @@ export default function PendaftaranPekerjaPage() {
     jenis_apd_sendiri: '',
     lokasi_proyek: [] as string[],
     riwayat_pemeriksaan: [] as any[],
-    mutasi_jabatan: [] as { bagian: string; jabatan: string; tahun: string }[],
+    mutasi_jabatan: [] as { bagian: string; jabatan: string; tahun_mulai: string; tahun_selesai: string; tahun: string }[],
     file_bukti: [] as File[],
     deskripsi_pajanan: '',
     training_k3: '',
@@ -340,8 +341,7 @@ export default function PendaftaranPekerjaPage() {
         if (hasData) {
           setWasRestored(true);
           toast.info("Data pendaftaran dipulihkan dari sesi sebelumnya.", {
-            description: "⚠️ Demi keamanan, silakan unggah kembali dokumen Hasil Medis sebelum mengirim.",
-            duration: 15000,
+            duration: 5000,
           });
         }
       } catch (err) {
@@ -394,27 +394,9 @@ export default function PendaftaranPekerjaPage() {
         return;
       }
       if (baseData.is_anggota === null) {
-        toast.error("Silakan tentukan status keanggotaan organisasi Anda!");
+        toast.error("Silakan tentukan status keanggotaan serikat Anda!");
         scrollToField('is-anggota-selector', 1);
         return;
-      }
-      if (baseData.is_anggota === false) {
-        if (!baseData.whatsapp) {
-          toast.error("Nomor WhatsApp wajib diisi!");
-          scrollToField('whatsapp', 1);
-          return;
-        }
-        if (!isWaVerified) {
-          toast.error("Nomor WhatsApp Anda belum diverifikasi! Silakan verifikasi OTP terlebih dahulu.");
-          scrollToField('otp-verification-section', 1);
-          return;
-        }
-      } else {
-        if (!baseData.email) {
-          toast.error("Alamat Email wajib diisi untuk Anggota!");
-          scrollToField('email', 1);
-          return;
-        }
       }
     }
     */
@@ -473,9 +455,9 @@ export default function PendaftaranPekerjaPage() {
       scrollToField('nik', 1);
       return;
     }
-    if (!baseData.whatsapp && !baseData.email) {
-      toast.error("Wajib mengisi setidaknya satu: Nomor Telepon atau Email!");
-      scrollToField('whatsapp', 1);
+    // WhatsApp session check (user must be logged in)
+    if (!baseData.whatsapp) {
+      toast.error("Nomor WhatsApp tidak ditemukan. Silakan login kembali.");
       return;
     }
 
@@ -553,7 +535,7 @@ export default function PendaftaranPekerjaPage() {
         allRiwayat.push({
           ...pekerjaanSaatIni,
           nama_perusahaan: pekerjaanSaatIni.nama_perusahaan_baru || pekerjaanSaatIni.nama_perusahaan,
-          tgl_keluar: null, // Current job
+          tgl_keluar: pekerjaanSaatIni.status_pekerjaan === 'PKWTT' ? null : (pekerjaanSaatIni.tgl_keluar || null), // Current job
           // Masukkan data APD ke dalam informal_data agar tersimpan di DB
           informal_data: {
             tugas_spesifik: pekerjaanSaatIni.tugas_spesifik,
@@ -880,10 +862,7 @@ export default function PendaftaranPekerjaPage() {
               <div>
                 <p className="text-sm font-bold text-amber-900">Sesi Formulir Dipulihkan</p>
                 <p className="text-xs text-amber-700 mt-1 leading-relaxed">
-                  Data teks Anda telah kami muat kembali dari sesi sebelumnya. 
-                  <span className="block mt-1 font-semibold text-amber-800 underline decoration-amber-300">
-                    PENTING: Anda harus mengunggah ulang file bukti/foto (jika ada) karena file tidak dapat disimpan secara otomatis di browser.
-                  </span>
+                  Data Anda telah kami muat kembali dari sesi sebelumnya sehingga Anda dapat melanjutkan pengisian formulir dengan nyaman.
                 </p>
               </div>
             </div>
@@ -960,9 +939,9 @@ export default function PendaftaranPekerjaPage() {
                     <ShieldAlert className="h-4 w-4 mr-2" /> Kontak & Alamat
                   </h3>
                   <div className="space-y-4">
-                    {/* Opsi Keanggotaan Organisasi */}
+                    {/* Opsi Keanggotaan Serikat */}
                     <div id="is-anggota-selector" className="space-y-2.5">
-                      <Label className="text-slate-700 font-bold">Apakah Anda Anggota Organisasi? <span className="text-red-500">*</span></Label>
+                      <Label className="text-slate-700 font-bold">Apakah Anda Anggota Serikat? <span className="text-red-500">*</span></Label>
                       <div className="grid grid-cols-2 gap-3 p-1.5 bg-slate-50 rounded-xl border border-slate-200/60">
                         <button 
                           type="button"
@@ -997,120 +976,7 @@ export default function PendaftaranPekerjaPage() {
                       </div>
                     </div>
 
-                    {/* Jika Opsi Keanggotaan Terpilih */}
-                    {baseData.is_anggota !== null && (
-                      <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                        {/* WA Input */}
-                        <div className="space-y-2">
-                          <Label htmlFor="whatsapp" className="flex items-center gap-1.5 font-semibold">
-                            Nomor WhatsApp Aktif <span className="text-red-500">*</span>
-                          </Label>
-                          <div className="flex">
-                            <span className="inline-flex items-center px-4 rounded-l-lg border border-r-0 border-slate-200 bg-slate-50 text-slate-500 sm:text-sm font-bold">
-                              +62
-                            </span>
-                            <Input 
-                              id="whatsapp" 
-                              placeholder="8123456xxx" 
-                              className={cn("rounded-l-none h-11", duplicateWarning.whatsapp ? 'border-amber-400 bg-amber-50/30' : '', lockedWhatsapp ? "bg-slate-50 cursor-not-allowed" : "")}
-                              readOnly={!!lockedWhatsapp || isWaVerified}
-                              value={baseData.whatsapp} 
-                              onChange={e => setBaseData({ ...baseData, whatsapp: e.target.value.replace(/\D/g, '') })} 
-                              onBlur={(e) => checkDuplicate('whatsapp', e.target.value)}
-                            />
-                          </div>
-                          {duplicateWarning.whatsapp && <p className="text-[10px] text-amber-600 font-medium">{duplicateWarning.whatsapp}</p>}
-                        </div>
 
-                        {/* Jika BUKAN Anggota -> Wajib Verifikasi WA OTP */}
-                        {baseData.is_anggota === false && (
-                          <div id="otp-verification-section" className="space-y-4 p-4 bg-slate-50 rounded-xl border border-slate-200/60 mt-2">
-                            <p className="text-xs text-slate-500 font-medium leading-relaxed">
-                              Silakan kirim dan verifikasi nomor WhatsApp Anda untuk melanjutkan pengisian formulir.
-                            </p>
-                            {!isWaVerified ? (
-                              <div className="space-y-3.5">
-                                {!otpSent ? (
-                                  <Button 
-                                    type="button"
-                                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-11 rounded-lg transition-all" 
-                                    onClick={sendRegOtpCode}
-                                    disabled={sendingOtp || !baseData.whatsapp}
-                                  >
-                                    {sendingOtp ? 'Mengirim Kode...' : 'Kirim Kode Verifikasi WhatsApp'}
-                                  </Button>
-                                ) : (
-                                  <div className="space-y-3 animate-in zoom-in-95 duration-200">
-                                    <div className="space-y-2">
-                                      <Label htmlFor="reg_otp" className="text-xs font-bold text-slate-600">Masukkan Kode Verifikasi 6-Digit</Label>
-                                      <Input 
-                                        id="reg_otp" 
-                                        type="text"
-                                        maxLength={6} 
-                                        className="text-center text-xl font-black tracking-[0.3em] h-11"
-                                        placeholder="******" 
-                                        value={otpCode}
-                                        onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9]/g, ''))}
-                                      />
-                                      <p className="text-[10px] text-slate-400 mt-1">Kode OTP telah dikirimkan ke nomor +62{baseData.whatsapp}</p>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-2">
-                                      <Button 
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() => {
-                                          setOtpSent(false);
-                                          setOtpCode('');
-                                        }}
-                                        className="rounded-lg font-bold"
-                                      >
-                                        Ubah Nomor
-                                      </Button>
-                                      <Button 
-                                        type="button"
-                                        className="bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg" 
-                                        onClick={verifyRegOtpCode}
-                                        disabled={verifyingOtp}
-                                      >
-                                        {verifyingOtp ? 'Memverifikasi...' : 'Verifikasi OTP'}
-                                      </Button>
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-2 text-emerald-600 bg-emerald-50 border border-emerald-200 p-3.5 rounded-lg text-xs font-bold animate-in fade-in duration-300">
-                                <span className="w-5 h-5 flex items-center justify-center bg-emerald-500 text-white rounded-full text-[10px] font-black">✓</span>
-                                Nomor WhatsApp Berhasil Diverifikasi!
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Jika ANGGOTA -> Tampilkan Email & Password */}
-                        {baseData.is_anggota === true && (
-                          <div className="space-y-4 pt-1 animate-in fade-in slide-in-from-top-2 duration-300">
-                            <div className="space-y-2">
-                              <Label htmlFor="email" className="flex items-center gap-1.5 font-semibold">
-                                Alamat Email <span className="text-red-500">*</span>
-                              </Label>
-                              <div className="relative">
-                                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                                <Input
-                                  id="email"
-                                  type="email"
-                                  placeholder="contoh@email.com"
-                                  className="h-11 pl-10"
-                                  value={baseData.email}
-                                  onChange={e => setBaseData({ ...baseData, email: e.target.value })}
-                                />
-                              </div>
-                            </div>
-
-                          </div>
-                        )}
-                      </div>
-                    )}
                     <div className="space-y-2">
                       <Label>Provinsi Domisili</Label>
                       <Select 
@@ -1234,7 +1100,7 @@ export default function PendaftaranPekerjaPage() {
                       <Label>Status Pekerjaan</Label>
                       <Select 
                         value={pekerjaanSaatIni.status_pekerjaan} 
-                        onValueChange={(v) => setPekerjaanSaatIni({ ...pekerjaanSaatIni, status_pekerjaan: v || '' })}
+                        onValueChange={(v) => setPekerjaanSaatIni({ ...pekerjaanSaatIni, status_pekerjaan: v || '', tgl_keluar: v === 'PKWTT' ? '' : pekerjaanSaatIni.tgl_keluar })}
                       >
                         <SelectTrigger className="h-11">
                           <SelectValue placeholder="Pilih Status" />
@@ -1243,11 +1109,132 @@ export default function PendaftaranPekerjaPage() {
                           <SelectItem value="PKWTT">PKWTT (Tetap)</SelectItem>
                           <SelectItem value="PKWT">PKWT (Kontrak)</SelectItem>
                           <SelectItem value="Outsourcing">Outsourcing</SelectItem>
-                          <SelectItem value="Harian">Harian Lepas</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
+                    <div className="space-y-2 animate-in fade-in">
+                      <Label>Tanggal Masuk</Label>
+                      <Input 
+                        type="date"
+                        className="h-11 block w-full text-slate-500"
+                        value={pekerjaanSaatIni.tgl_masuk || ''}
+                        onChange={(e) => setPekerjaanSaatIni({ ...pekerjaanSaatIni, tgl_masuk: e.target.value })}
+                      />
+                    </div>
+
+                    {pekerjaanSaatIni.status_pekerjaan !== 'PKWTT' && (
+                      <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
+                        <Label>Tanggal Keluar / Rencana Selesai</Label>
+                        <Input 
+                          type="date"
+                          className="h-11 block w-full text-slate-500"
+                          value={pekerjaanSaatIni.tgl_keluar || ''}
+                          onChange={(e) => setPekerjaanSaatIni({ ...pekerjaanSaatIni, tgl_keluar: e.target.value })}
+                        />
+                      </div>
+                    )}
+
+                    {/* MUTASI JABATAN SECTION */}
+                    <div className="space-y-4 pt-4 border-t border-slate-100 col-span-1 sm:col-span-2">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-xs font-bold text-blue-600 uppercase tracking-wider flex items-center gap-1.5">
+                          <History className="h-4 w-4" /> Riwayat Mutasi di Perusahaan Ini
+                        </Label>
+                        <Button 
+                          type="button"
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => setPekerjaanSaatIni(prev => ({ ...prev, mutasi_jabatan: [...(prev.mutasi_jabatan || []), { bagian: '', jabatan: '', tahun_mulai: '', tahun_selesai: '', tahun: '' }] }))}
+                          className="h-8 px-3 text-xs font-bold text-blue-600 hover:bg-blue-50"
+                        >
+                          <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Mutasi
+                        </Button>
+                      </div>
+
+                      <div className="space-y-3">
+                        {(!pekerjaanSaatIni.mutasi_jabatan || pekerjaanSaatIni.mutasi_jabatan.length === 0) ? (
+                          <p className="text-xs text-slate-400 italic text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                            Belum ada riwayat mutasi di perusahaan ini.
+                          </p>
+                        ) : (
+                          pekerjaanSaatIni.mutasi_jabatan.map((m, idx) => (
+                            <div key={idx} className="grid grid-cols-12 gap-3 items-end bg-slate-50/50 p-4 rounded-xl border border-slate-150 relative animate-in fade-in duration-200">
+                              <div className="col-span-3 space-y-1">
+                                <Label className="text-[10px] font-bold text-slate-500 uppercase">Bagian / Departemen</Label>
+                                <Input 
+                                  className="h-9 px-3 bg-white text-xs"
+                                  value={m.bagian}
+                                  onChange={(e) => {
+                                    const newM = [...pekerjaanSaatIni.mutasi_jabatan];
+                                    newM[idx].bagian = e.target.value;
+                                    setPekerjaanSaatIni(prev => ({ ...prev, mutasi_jabatan: newM }));
+                                  }}
+                                />
+                              </div>
+                              <div className="col-span-4 space-y-1">
+                                <Label className="text-[10px] font-bold text-slate-500 uppercase">Jabatan / Posisi</Label>
+                                <Input 
+                                  className="h-9 px-3 bg-white text-xs"
+                                  value={m.jabatan}
+                                  onChange={(e) => {
+                                    const newM = [...pekerjaanSaatIni.mutasi_jabatan];
+                                    newM[idx].jabatan = e.target.value;
+                                    setPekerjaanSaatIni(prev => ({ ...prev, mutasi_jabatan: newM }));
+                                  }}
+                                />
+                              </div>
+                              <div className="col-span-2 space-y-1">
+                                <Label className="text-[10px] font-bold text-slate-500 uppercase">Tahun Mulai</Label>
+                                <Input 
+                                  className="h-9 px-3 bg-white text-xs"
+                                  placeholder="2020"
+                                  value={m.tahun_mulai || ''}
+                                  onChange={(e) => {
+                                    const newM = [...pekerjaanSaatIni.mutasi_jabatan];
+                                    newM[idx].tahun_mulai = e.target.value;
+                                    newM[idx].tahun = e.target.value && newM[idx].tahun_selesai 
+                                      ? `${e.target.value} - ${newM[idx].tahun_selesai}` 
+                                      : (e.target.value || newM[idx].tahun_selesai || '');
+                                    setPekerjaanSaatIni(prev => ({ ...prev, mutasi_jabatan: newM }));
+                                  }}
+                                />
+                              </div>
+                              <div className="col-span-2 space-y-1">
+                                <Label className="text-[10px] font-bold text-slate-500 uppercase">Tahun Selesai</Label>
+                                <Input 
+                                  className="h-9 px-3 bg-white text-xs"
+                                  placeholder="2022"
+                                  value={m.tahun_selesai || ''}
+                                  onChange={(e) => {
+                                    const newM = [...pekerjaanSaatIni.mutasi_jabatan];
+                                    newM[idx].tahun_selesai = e.target.value;
+                                    newM[idx].tahun = newM[idx].tahun_mulai && e.target.value 
+                                      ? `${newM[idx].tahun_mulai} - ${e.target.value}` 
+                                      : (newM[idx].tahun_mulai || e.target.value || '');
+                                    setPekerjaanSaatIni(prev => ({ ...prev, mutasi_jabatan: newM }));
+                                  }}
+                                />
+                              </div>
+                              <div className="col-span-1 flex justify-center pb-0.5">
+                                <Button 
+                                  type="button"
+                                  variant="ghost" 
+                                  size="icon" 
+                                  onClick={() => {
+                                    const newM = pekerjaanSaatIni.mutasi_jabatan.filter((_, i) => i !== idx);
+                                    setPekerjaanSaatIni(prev => ({ ...prev, mutasi_jabatan: newM }));
+                                  }}
+                                  className="h-9 w-9 text-rose-400 hover:text-rose-600 hover:bg-rose-50"
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
                     {pekerjaanSaatIni.status_pekerjaan === 'Outsourcing' && (
                       <>
                         <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
@@ -1454,14 +1441,131 @@ export default function PendaftaranPekerjaPage() {
                                     const newR = [...riwayatLalu]; newR[idx].tgl_masuk = e.target.value; setRiwayatLalu(newR);
                                   }} />
                                 </div>
-                                {item.status_pekerjaan !== 'PKWTT' && (
-                                  <div className="space-y-2">
-                                    <Label>Tanggal Keluar</Label>
-                                    <Input type="date" value={item.tgl_keluar} onChange={(e) => {
-                                      const newR = [...riwayatLalu]; newR[idx].tgl_keluar = e.target.value; setRiwayatLalu(newR);
-                                    }} />
+                                <div className="space-y-2">
+                                  <Label>Tanggal Keluar</Label>
+                                  <Input type="date" value={item.tgl_keluar} onChange={(e) => {
+                                    const newR = [...riwayatLalu]; newR[idx].tgl_keluar = e.target.value; setRiwayatLalu(newR);
+                                  }} />
+                                </div>
+
+                                {/* MUTASI JABATAN SECTION */}
+                                <div className="space-y-4 pt-4 border-t border-slate-100 col-span-1 sm:col-span-2">
+                                  <div className="flex items-center justify-between">
+                                    <Label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                      <History className="h-4 w-4 text-[#0ea5e9]" /> Riwayat Mutasi di Perusahaan Ini
+                                    </Label>
+                                    <Button 
+                                      type="button"
+                                      variant="ghost" 
+                                      size="sm" 
+                                      onClick={() => {
+                                        const newR = [...riwayatLalu];
+                                        const mut = newR[idx].informal_data?.mutasi_jabatan || [];
+                                        newR[idx].informal_data = {
+                                          ...newR[idx].informal_data,
+                                          mutasi_jabatan: [...mut, { bagian: '', jabatan: '', tahun_mulai: '', tahun_selesai: '', tahun: '' }]
+                                        };
+                                        setRiwayatLalu(newR);
+                                      }}
+                                      className="h-8 px-3 text-xs font-bold text-[#0ea5e9] hover:bg-blue-50"
+                                    >
+                                      <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Mutasi
+                                    </Button>
                                   </div>
-                                )}
+
+                                  <div className="space-y-3">
+                                    {(!item.informal_data?.mutasi_jabatan || item.informal_data.mutasi_jabatan.length === 0) ? (
+                                      <p className="text-xs text-slate-400 italic text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                                        Belum ada riwayat mutasi di perusahaan ini.
+                                      </p>
+                                    ) : (
+                                      item.informal_data.mutasi_jabatan.map((m: any, midx: number) => (
+                                        <div key={midx} className="grid grid-cols-12 gap-3 items-end bg-slate-50/50 p-4 rounded-xl border border-slate-150 relative animate-in fade-in duration-200">
+                                          <div className="col-span-3 space-y-1">
+                                            <Label className="text-[10px] font-bold text-slate-500 uppercase">Bagian / Departemen</Label>
+                                            <Input 
+                                              className="h-9 px-3 bg-white text-xs"
+                                              value={m.bagian}
+                                              onChange={(e) => {
+                                                const newR = [...riwayatLalu];
+                                                const mut = [...newR[idx].informal_data.mutasi_jabatan];
+                                                mut[midx].bagian = e.target.value;
+                                                newR[idx].informal_data.mutasi_jabatan = mut;
+                                                setRiwayatLalu(newR);
+                                              }}
+                                            />
+                                          </div>
+                                          <div className="col-span-4 space-y-1">
+                                            <Label className="text-[10px] font-bold text-slate-500 uppercase">Jabatan / Posisi</Label>
+                                            <Input 
+                                              className="h-9 px-3 bg-white text-xs"
+                                              value={m.jabatan}
+                                              onChange={(e) => {
+                                                const newR = [...riwayatLalu];
+                                                const mut = [...newR[idx].informal_data.mutasi_jabatan];
+                                                mut[midx].jabatan = e.target.value;
+                                                newR[idx].informal_data.mutasi_jabatan = mut;
+                                                setRiwayatLalu(newR);
+                                              }}
+                                            />
+                                          </div>
+                                          <div className="col-span-2 space-y-1">
+                                            <Label className="text-[10px] font-bold text-slate-500 uppercase">Tahun Mulai</Label>
+                                            <Input 
+                                              className="h-9 px-3 bg-white text-xs"
+                                              placeholder="2020"
+                                              value={m.tahun_mulai || ''}
+                                              onChange={(e) => {
+                                                const newR = [...riwayatLalu];
+                                                const mut = [...newR[idx].informal_data.mutasi_jabatan];
+                                                mut[midx].tahun_mulai = e.target.value;
+                                                mut[midx].tahun = e.target.value && mut[midx].tahun_selesai 
+                                                  ? `${e.target.value} - ${mut[midx].tahun_selesai}` 
+                                                  : (e.target.value || mut[midx].tahun_selesai || '');
+                                                newR[idx].informal_data.mutasi_jabatan = mut;
+                                                setRiwayatLalu(newR);
+                                              }}
+                                            />
+                                          </div>
+                                          <div className="col-span-2 space-y-1">
+                                            <Label className="text-[10px] font-bold text-slate-500 uppercase">Tahun Selesai</Label>
+                                            <Input 
+                                              className="h-9 px-3 bg-white text-xs"
+                                              placeholder="2022"
+                                              value={m.tahun_selesai || ''}
+                                              onChange={(e) => {
+                                                const newR = [...riwayatLalu];
+                                                const mut = [...newR[idx].informal_data.mutasi_jabatan];
+                                                mut[midx].tahun_selesai = e.target.value;
+                                                mut[midx].tahun = mut[midx].tahun_mulai && e.target.value 
+                                                  ? `${mut[midx].tahun_mulai} - ${e.target.value}` 
+                                                  : (mut[midx].tahun_mulai || e.target.value || '');
+                                                newR[idx].informal_data.mutasi_jabatan = mut;
+                                                setRiwayatLalu(newR);
+                                              }}
+                                            />
+                                          </div>
+                                          <div className="col-span-1 flex justify-center pb-0.5">
+                                            <Button 
+                                              type="button"
+                                              variant="ghost" 
+                                              size="icon" 
+                                              onClick={() => {
+                                                const newR = [...riwayatLalu];
+                                                const mut = newR[idx].informal_data.mutasi_jabatan.filter((_: any, i: number) => i !== midx);
+                                                newR[idx].informal_data.mutasi_jabatan = mut;
+                                                setRiwayatLalu(newR);
+                                              }}
+                                              className="h-9 w-9 text-rose-400 hover:text-rose-600 hover:bg-rose-50"
+                                            >
+                                              <X className="h-4 w-4" />
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      ))
+                                    )}
+                                  </div>
+                                </div>
 
                                 <div className="space-y-2 col-span-1 sm:col-span-2">
                                   <Label>Deskripsikan pekerjaan anda</Label>
@@ -1563,12 +1667,14 @@ export default function PendaftaranPekerjaPage() {
                         <div className="relative">
                           <Input 
                             placeholder="Contoh: 5" 
-                            type="number" 
-                            className="h-12 bg-white border-slate-200 focus:border-blue-400 font-bold text-lg px-4" 
+                            type="text" 
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            className="h-12 bg-white border-slate-200 focus:border-blue-400 font-bold text-lg pl-4 pr-16" 
                             value={pekerjaanSaatIni.durasi_pajanan} 
-                            onChange={e => setPekerjaanSaatIni({ ...pekerjaanSaatIni, durasi_pajanan: e.target.value })} 
+                            onChange={e => setPekerjaanSaatIni({ ...pekerjaanSaatIni, durasi_pajanan: e.target.value.replace(/\D/g, '') })} 
                           />
-                          <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">Tahun</div>
+                          <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold select-none pointer-events-none">Tahun</div>
                         </div>
                         <p className="text-[10px] text-slate-400 italic">Masukkan estimasi total lamanya terpapar bahaya tersebut di lingkungan kerja.</p>
                       </div>

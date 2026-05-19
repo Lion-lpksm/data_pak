@@ -24,13 +24,16 @@ class AdvokasiController extends Controller
     {
         $includeWorkers = filter_var($request->query('include_workers', false), FILTER_VALIDATE_BOOLEAN);
         $hazard = $request->query('hazard', null);
-        $stats = $this->advokasiService->getStats($includeWorkers, $hazard);
+        $jenisKasus = $request->query('jenis_kasus', null);
+        $stats = $this->advokasiService->getStats($includeWorkers, $hazard, $jenisKasus);
         
         return response()->json([
-            'status'  => 'success',
-            'summary' => $stats['summary'],
-            'total'   => $stats['summary']['total']['count'] ?? 0,
-            'data'    => $stats['data'],
+            'status'        => 'success',
+            'summary'       => $stats['summary'],
+            'total'         => $stats['summary']['total']['count'] ?? 0,
+            'data'          => $stats['data'],
+            'monthly_trend' => $stats['monthly_trend'] ?? [],
+            'yearly_trend'  => $stats['yearly_trend'] ?? [],
         ]);
     }
 

@@ -6,6 +6,7 @@ use App\Models\StatusAdvokasi;
 use App\Traits\HandlesPdfUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Collection;
+use Carbon\Carbon;
 
 class AdvokasiService
 {
@@ -18,7 +19,7 @@ class AdvokasiService
      * @param string|null $hazard Optional hazard/exposure filter
      * @return array
      */
-    public function getStats(bool $includeWorkers = false, ?string $hazard = null): array
+    public function getStats(bool $includeWorkers = false, ?string $hazard = null, ?string $jenisKasus = null): array
     {
         $now = now();
         $startOfThisMonth = $now->copy()->startOfMonth();
@@ -29,6 +30,10 @@ class AdvokasiService
             $baseQuery->whereHas('pekerja.riwayatPekerja', function ($q) use ($hazard) {
                 $q->where('jenis_pajanan', 'LIKE', '%' . $hazard . '%');
             });
+        }
+
+        if ($jenisKasus) {
+            $baseQuery->where('jenis_kasus', $jenisKasus);
         }
 
         $totalAll = (clone $baseQuery)->count();
@@ -60,23 +65,29 @@ class AdvokasiService
         ];
 
         $steps = [
-            ['key' => 'riwayat_pajanan', 'label' => 'Riwayat Pajanan', 'column' => 'riwayat_pajanan'],
-            ['key' => 'persetujuan_dokter', 'label' => 'Evaluasi Dokter Okupasi', 'column' => 'persetujuan_dokter'],
-            ['key' => 'perusahaan_lapor', 'label' => 'Laporan Perusahaan', 'column' => 'perusahaan_lapor'],
-            ['key' => 'penetapan_pak', 'label' => 'Penetapan PAK', 'column' => 'penetapan_pak'],
-            ['key' => 'kompensasi_bpjstk', 'label' => 'Klaim JKK BPJS', 'column' => 'kompensasi_bpjstk'],
-            ['key' => 'rehabilitasi_bpjskes', 'label' => 'Rehabilitasi Medik', 'column' => 'rehabilitasi_bpjskes'],
+            ['key' => 'Faktor Fisika', 'label' => 'Faktor Fisika'],
+            ['key' => 'Faktor Kimia', 'label' => 'Faktor Kimia'],
+            ['key' => 'Faktor Biologi', 'label' => 'Faktor Biologi'],
+            ['key' => 'Faktor Ergonomi', 'label' => 'Faktor Ergonomi'],
+            ['key' => 'Faktor Psikososial', 'label' => 'Faktor Psikososial'],
         ];
 
         $results = [];
         foreach ($steps as $step) {
-            $col = $step['column'];
-            $query = StatusAdvokasi::where($col, true);
+            $hz = $step['key'];
+            $query = StatusAdvokasi::whereNotNull('jenis_kasus')
+                ->whereHas('pekerja.riwayatPekerja', function ($q) use ($hz) {
+                    $q->where('jenis_pajanan', 'LIKE', '%' . $hz . '%');
+                });
             
             if ($hazard) {
                 $query->whereHas('pekerja.riwayatPekerja', function ($q) use ($hazard) {
                     $q->where('jenis_pajanan', 'LIKE', '%' . $hazard . '%');
                 });
+            }
+
+            if ($jenisKasus) {
+                $query->where('jenis_kasus', $jenisKasus);
             }
             
             $count = $query->count();
@@ -104,10 +115,71 @@ class AdvokasiService
             ];
         }
 
+        // Generate monthly trend (last 6 months)
+        $monthlyTrend = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $month = Carbon::now()->subMonths($i);
+            $start = $month->copy()->startOfMonth();
+            $end = $month->copy()->endOfMonth();
+
+            $monthData = [
+                'period' => strtoupper($month->translatedFormat('M Y')),
+            ];
+
+            foreach ($steps as $step) {
+                $hz = $step['key'];
+                $query = StatusAdvokasi::whereNotNull('jenis_kasus')
+                    ->whereBetween('created_at', [$start, $end])
+                    ->whereHas('pekerja.riwayatPekerja', function ($q) use ($hz) {
+                        $q->where('jenis_pajanan', 'LIKE', '%' . $hz . '%');
+                    });
+
+                if ($jenisKasus) {
+                    $query->where('jenis_kasus', $jenisKasus);
+                }
+
+                $monthData[$hz] = $query->count();
+            }
+
+            $monthlyTrend[] = $monthData;
+        }
+
+        // Generate yearly trend (last 4 years)
+        $yearlyTrend = [];
+        $currentYear = Carbon::now()->year;
+        for ($i = 3; $i >= 0; $i--) {
+            $year = $currentYear - $i;
+            $start = Carbon::create($year, 1, 1)->startOfDay();
+            $end = Carbon::create($year, 12, 31)->endOfDay();
+
+            $yearData = [
+                'period' => (string)$year,
+            ];
+
+            foreach ($steps as $step) {
+                $hz = $step['key'];
+                $query = StatusAdvokasi::whereNotNull('jenis_kasus')
+                    ->whereBetween('created_at', [$start, $end])
+                    ->whereHas('pekerja.riwayatPekerja', function ($q) use ($hz) {
+                        $q->where('jenis_pajanan', 'LIKE', '%' . $hz . '%');
+                    });
+
+                if ($jenisKasus) {
+                    $query->where('jenis_kasus', $jenisKasus);
+                }
+
+                $yearData[$hz] = $query->count();
+            }
+
+            $yearlyTrend[] = $yearData;
+        }
+
         return [
             'summary' => $summary,
             'data' => $results,
-            'total' => $totalAll
+            'total' => $totalAll,
+            'monthly_trend' => $monthlyTrend,
+            'yearly_trend' => $yearlyTrend
         ];
     }
 

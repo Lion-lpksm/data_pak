@@ -218,80 +218,99 @@ export const RiskMap: React.FC<RiskMapProps> = ({ onProvinceClick }) => {
       </div>
 
       {/* ─── RIGHT: GIS INFORMATION & LEGEND PANEL ─── */}
-      <div className="w-full lg:w-[320px] shrink-0 border-[3px] border-black bg-white flex flex-col overflow-y-auto">
+      <div className="w-full lg:w-[320px] shrink-0 border-[3px] border-black bg-white flex flex-col overflow-hidden">
         {/* Header Box */}
-        <div className="p-3 border-b-[3px] border-black flex items-center justify-center">
-          <h2 className="text-center font-black text-sm uppercase leading-snug tracking-wide text-black">
-            MAP OF ASBESTOS EXPOSURE RISK<br/>BASED ON ASBESTOS ROOF USAGE<br/>LEVELS IN INDONESIA
+        <div className="p-2 sm:p-2.5 border-b-[3px] border-black flex items-center justify-center">
+          <h2 className="text-center font-black text-[11px] sm:text-xs uppercase leading-tight tracking-wide text-black">
+            MAP OF ASBESTOS EXPOSURE RISK<br/>BASED ON ASBESTOS ROOF USAGE,<br/>POPULATION DENSITY, AND<br/>EARTHQUAKE POTENTIAL IN INDONESIA
           </h2>
         </div>
 
         {/* Info Box */}
-        <div className="p-3 border-b-[3px] border-black text-center space-y-3">
-          <p className="font-bold text-xs leading-relaxed text-black">
-            The Risk of Asbestos Exposure<br/>Based on Asbestos Roof Usage<br/>Levels
-          </p>
-          <div className="text-xs text-black space-y-3 font-bold">
+        <div className="p-2 sm:p-2.5 border-b-[3px] border-black text-center space-y-1.5">
+          <div className="text-[10px] sm:text-[11px] text-black space-y-2.5 font-bold leading-tight">
             <p>
-              Very High Risk Provinces:<br/>
-              Bangka Belitung Islands, Riau<br/>Island, DKI Jakarta, Banten
+              Very high Risk Provinces:<br/>
+              <span className="font-normal text-slate-700">
+                DKI Jakarta, West Java, DI Yogyakarta, East Java, Banten, Bali, West Nusa Tenggara, North Sumatra, Lampung, and Central Java
+              </span>
             </p>
             <p>
               High Risk Provinces:<br/>
-              Lampung, West Java
+              <span className="font-normal text-slate-700">
+                None
+              </span>
             </p>
           </div>
         </div>
 
         {/* Legend Box */}
-        <div className="p-3 border-b-[3px] border-black flex-1">
-          <h4 className="font-black text-sm text-black mb-3 text-center">
+        <div className="p-2 sm:p-2.5 border-b-[3px] border-black flex-1 flex flex-col justify-center">
+          <h4 className="font-black text-[11px] sm:text-xs text-black mb-1.5 text-center">
             The Risk levels :
           </h4>
-          <div className="flex flex-col gap-2 max-w-[200px] mx-auto">
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-5 bg-[#e31a1c] border-[1.5px] border-black" />
-              <span className="text-xs font-bold text-black">Very High</span>
+          <div className="flex flex-col gap-1.5 max-w-[200px] mx-auto">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-4 bg-[#e31a1c] border-[1.5px] border-black" />
+              <span className="text-[10px] sm:text-[11px] font-bold text-black">Very High</span>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-5 bg-[#fd8d3c] border-[1.5px] border-black" />
-              <span className="text-xs font-bold text-black">High</span>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-4 bg-[#fd8d3c] border-[1.5px] border-black" />
+              <span className="text-[10px] sm:text-[11px] font-bold text-black">High</span>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-5 bg-[#ffffb2] border-[1.5px] border-black" />
-              <span className="text-xs font-bold text-black">Medium</span>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-4 bg-[#ffffb2] border-[1.5px] border-black" />
+              <span className="text-[10px] sm:text-[11px] font-bold text-black">Medium</span>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-5 bg-[#41b6c4] border-[1.5px] border-black" />
-              <span className="text-xs font-bold text-black">Low</span>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-4 bg-[#41b6c4] border-[1.5px] border-black" />
+              <span className="text-[10px] sm:text-[11px] font-bold text-black">Low</span>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-5 bg-[#74c476] border-[1.5px] border-black" />
-              <span className="text-xs font-bold text-black">Very Low</span>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-4 bg-[#74c476] border-[1.5px] border-black" />
+              <span className="text-[10px] sm:text-[11px] font-bold text-black">Very Low</span>
             </div>
-            <div className="flex items-center gap-4 mt-2">
-              <div className="w-10 h-[3px] bg-black" />
-              <span className="text-[10px] font-bold text-black uppercase">Province Boundary</span>
+            <div className="flex items-center gap-3 mt-1">
+              <div className="w-8 h-[2.5px] bg-black" />
+              <span className="text-[9px] sm:text-[10px] font-bold text-black uppercase">Province Boundary</span>
             </div>
           </div>
         </div>
 
         {/* Compass / Scale Box (Static UI matching the image) */}
-        <div className="p-2 flex flex-col items-center justify-center relative bg-white pb-4">
-          <div className="mb-2">
+        <div className="p-2 flex flex-col items-center justify-center relative bg-white pb-3 shrink-0">
+          <div className="mb-1">
             {/* Simple static compass graphic */}
-            <svg width="40" height="40" viewBox="0 0 100 100" className="mx-auto">
+            <svg width="28" height="28" viewBox="0 0 100 100" className="mx-auto">
               <path d="M50 0 L60 50 L50 100 L40 50 Z" fill="#333" />
               <path d="M50 0 L50 100 L40 50 Z" fill="#999" />
-              <text x="45" y="-5" fontSize="20" fill="black" transform="translate(0, 10)">N</text>
-              <text x="45" y="110" fontSize="20" fill="black">S</text>
-              <text x="-15" y="55" fontSize="20" fill="black">W</text>
-              <text x="105" y="55" fontSize="20" fill="black">E</text>
+              <text x="45" y="-5" fontSize="24" fill="black" transform="translate(0, 10)">N</text>
+              <text x="45" y="115" fontSize="24" fill="black">S</text>
+              <text x="-20" y="58" fontSize="24" fill="black">W</text>
+              <text x="110" y="58" fontSize="24" fill="black">E</text>
             </svg>
           </div>
-          <div className="text-center font-bold text-black mt-2">
-            <div className="text-xs">Scale</div>
-            <div className="text-xs mb-1">1:25.000.000</div>
+          <div className="text-center font-bold text-black mt-1 w-full px-4">
+            <div className="text-[10px] sm:text-[11px]">Scale</div>
+            <div className="text-[10px] sm:text-[11px] mb-1.5">1:25.000.000</div>
+            
+            {/* Graphical Scale Bar */}
+            <div className="flex flex-col items-center w-full max-w-[220px] mx-auto mt-1">
+              <div className="flex justify-between w-full text-[8px] font-bold mb-0.5">
+                 <span>0</span>
+                 <span>115</span>
+                 <span>230</span>
+                 <span>460</span>
+                 <span>690</span>
+                 <span className="flex items-center">920<span className="ml-1 text-[7px] font-normal">Miles</span></span>
+              </div>
+              <div className="w-full h-2 flex border-t border-b border-l border-r border-black relative">
+                 <div className="w-1/5 h-full border-r border-black bg-black"></div>
+                 <div className="w-1/5 h-full border-r border-black bg-white"></div>
+                 <div className="w-2/5 h-full border-r border-black bg-black"></div>
+                 <div className="w-1/5 h-full bg-white"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
