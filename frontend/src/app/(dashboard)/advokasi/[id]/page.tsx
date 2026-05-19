@@ -361,12 +361,8 @@ export default function AdvokasiDetailPage() {
               <h3 className="text-xs font-bold text-[#94a3b8] tracking-widest">PROFIL PEKERJA</h3>
             </div>
             <div className="flex items-start gap-6">
-              <div className="h-20 w-20 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 relative shadow-sm">
-                <img 
-                  src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${data.pekerja?.nama_lengkap || 'Guest'}`}
-                  alt={data.pekerja?.nama_lengkap || 'Pekerja'}
-                  className="w-full h-full object-cover object-top"
-                />
+              <div className="h-20 w-20 rounded-2xl bg-sky-50 text-[#0ea5e9] flex items-center justify-center border-2 border-sky-100 shadow-sm shrink-0">
+                <User2 className="h-10 w-10 text-[#0ea5e9]" />
               </div>
               <div className="grid grid-cols-2 gap-x-8 gap-y-4 flex-1">
                 <div>

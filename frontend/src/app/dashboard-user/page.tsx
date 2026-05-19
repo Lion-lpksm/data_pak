@@ -136,10 +136,9 @@ export default function UserDashboardPage() {
             <p className="text-[10px] text-slate-400 font-medium">Akun Pekerja</p>
           </div>
           <div className="h-9 w-9 rounded-full overflow-hidden border-2 border-[#0284c7] shadow-sm">
-            {photo ? <img src={photo} alt="foto" className="w-full h-full object-cover object-top" /> :
-              <div className="w-full h-full bg-gradient-to-br from-[#0ea5e9] to-[#0284c7] flex items-center justify-center text-white text-sm font-bold">
-                {user?.nama?.charAt(0)?.toUpperCase() || 'P'}
-              </div>}
+            <div className="w-full h-full bg-gradient-to-br from-[#0ea5e9] to-[#0284c7] flex items-center justify-center text-white text-sm font-bold">
+              {user?.nama?.charAt(0)?.toUpperCase() || 'P'}
+            </div>
           </div>
           <button onClick={openProfileEdit} title="Pengaturan Profil" className="p-2 rounded-lg text-slate-400 hover:text-[#0284c7] hover:bg-blue-50 transition-all">
             <Settings className="h-4 w-4" />

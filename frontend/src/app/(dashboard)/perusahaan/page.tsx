@@ -754,9 +754,6 @@ export default function PerusahaanPage() {
                     </TableCell>
                     <TableCell className="py-4 px-4">
                       <div className="flex items-center gap-3 w-full text-left group/company transition-transform hover:translate-x-1">
-                        <div className="shrink-0 scale-75 origin-left transition-all group-hover/company:scale-90 group-hover/company:drop-shadow-md">
-                          {getRandomIcon(p.id)}
-                        </div>
                         <span className="font-bold text-[#1e293b] group-hover/company:text-[#0284c7] transition-all text-[14px] truncate">
                           {p.nama_perusahaan}
                         </span>
@@ -822,7 +819,9 @@ export default function PerusahaanPage() {
               <div className="bg-white border-b border-slate-100 px-8 py-6">
                 {/* Top row: Icon + Name + Close hint */}
                 <div className="flex items-start gap-5 mb-6">
-                  {getBigIcon(detailData.id)}
+                  <div className="h-14 w-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center border-2 border-sky-100 shadow-sm shrink-0">
+                    <Building2 className="h-7 w-7 text-sky-500" />
+                  </div>
                   <div className="flex-1 min-w-0">
                     <SheetTitle className="text-2xl font-extrabold text-[#0f172a] tracking-tight truncate">
                       {detailData.nama_perusahaan}
@@ -1090,14 +1089,6 @@ export default function PerusahaanPage() {
                                 {/* Avatar + Name + NIK */}
                                 <td className="py-3.5 px-2">
                                   <div className="flex items-center gap-3">
-                                      <div className="h-9 w-9 rounded-full bg-slate-100 overflow-hidden shrink-0 border-2 border-white shadow-sm">
-                                        <img
-                                          src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${w.nama_lengkap}`}
-                                          alt={w.nama_lengkap}
-                                          className="w-full h-full object-cover object-top"
-                                          loading="lazy"
-                                        />
-                                      </div>
                                     <div className="min-w-0">
                                       <p className="text-[13px] font-bold text-slate-800 truncate">{w.nama_lengkap}</p>
                                       <p className="text-[11px] text-slate-400 font-medium">NIK: {w.nik}</p>

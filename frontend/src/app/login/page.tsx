@@ -229,27 +229,8 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* VIEW: GOOGLE OAUTH */}
-          {isOrganisasi === true && (
-            <div className="pt-2 text-center space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
-              <div className="p-4 bg-blue-50/50 border border-blue-100/60 rounded-xl">
-                <p className="text-xs text-blue-600 font-medium leading-relaxed">
-                  Anggota serikat masuk instan dan aman menggunakan email Gmail yang terdaftar.
-                </p>
-              </div>
-              <Button 
-                type="button"
-                className="w-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold flex items-center justify-center gap-3 shadow-sm rounded-xl py-5 transition-all duration-200 hover:border-slate-400"
-                onClick={handleGoogleLogin}
-              >
-                <img src="https://www.svgrepo.com/show/355037/google.svg" className="w-5 h-5" alt="Google Logo" />
-                Masuk dengan Google
-              </Button>
-            </div>
-          )}
-
           {/* VIEW: WHATSAPP OTP */}
-          {isOrganisasi === false && (
+          {isOrganisasi !== null && (
             <div className="space-y-4 pt-1 animate-in fade-in slide-in-from-top-2 duration-300">
               <div className={`p-4 rounded-xl border ${isOrganisasi ? 'bg-blue-50/50 border-blue-100/60' : 'bg-emerald-50/50 border-emerald-100/60'}`}>
                 <p className={`text-xs font-medium leading-relaxed ${isOrganisasi ? 'text-blue-600' : 'text-emerald-600'}`}>

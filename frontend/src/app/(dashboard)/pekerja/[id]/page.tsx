@@ -36,6 +36,44 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn, formatHealthStatus } from '@/lib/utils';
 import { PekerjaFull, RiwayatPekerja, InformalData } from '@/types';
 
+// Helper to parse domisili string into kecamatan, kabupaten, and provinsi/alamat
+const parseDomisili = (domisiliStr?: string | null) => {
+  if (!domisiliStr) return { kecamatan: '—', kabupaten: '—', alamat: '—' };
+  
+  const parts = domisiliStr.split(',').map(s => s.trim());
+  let kecamatan = '—';
+  let kabupaten = '—';
+  let alamat = '—';
+
+  const kecPart = parts.find(p => p.toLowerCase().includes('kecamatan'));
+  const kabPart = parts.find(p => p.toLowerCase().includes('kabupaten') || p.toLowerCase().includes('kota'));
+  const provPart = parts.find(p => p.toLowerCase().includes('provinsi'));
+
+  if (kecPart || kabPart || provPart) {
+    if (kecPart) kecamatan = kecPart.replace(/kecamatan/i, '').trim();
+    if (kabPart) kabupaten = kabPart.replace(/kabupaten\/kota/i, '').replace(/kabupaten/i, '').replace(/kota/i, '').trim();
+    if (provPart) {
+      alamat = provPart.replace(/provinsi/i, '').trim();
+    } else {
+      const remaining = parts.filter(p => p !== kecPart && p !== kabPart);
+      if (remaining.length > 0) alamat = remaining.join(', ');
+    }
+  } else {
+    if (parts.length === 2) {
+      kabupaten = parts[0];
+      alamat = parts[1];
+    } else if (parts.length === 3) {
+      kecamatan = parts[0];
+      kabupaten = parts[1];
+      alamat = parts[2];
+    } else {
+      alamat = domisiliStr;
+    }
+  }
+
+  return { kecamatan, kabupaten, alamat };
+};
+
 export default function PekerjaDetailPage() {
   const { id } = useParams();
   const router = useRouter();
@@ -56,7 +94,7 @@ export default function PekerjaDetailPage() {
     durasi_pajanan: '',
     apd_disediakan: '',
     jenis_apd_sendiri: '',
-    mutasi_jabatan: [] as Array<{bagian: string, jabatan: string, tahun: string}>
+    mutasi_jabatan: [] as Array<{bagian: string, jabatan: string, tahun_mulai?: string, tahun_selesai?: string, tahun: string}>
   });
   const [savingRiwayat, setSavingRiwayat] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -71,12 +109,35 @@ export default function PekerjaDetailPage() {
         : (riwayat.informal_data || {});
     } catch (e) {}
     
+    // Parse combined 'tahun' field for editing
+    const rawMutations = info.mutasi_jabatan || [];
+    const parsedMutations = rawMutations.map((m: any) => {
+      let tMulai = m.tahun_mulai || '';
+      let tSelesai = m.tahun_selesai || '';
+      if (!tMulai && m.tahun) {
+        const yrParts = m.tahun.split('-');
+        if (yrParts.length === 2) {
+          tMulai = yrParts[0].trim();
+          tSelesai = yrParts[1].trim() === 'Sekarang' ? '' : yrParts[1].trim();
+        } else {
+          tMulai = m.tahun.trim();
+        }
+      }
+      return {
+        bagian: m.bagian || '',
+        jabatan: m.jabatan || '',
+        tahun_mulai: tMulai,
+        tahun_selesai: tSelesai,
+        tahun: m.tahun || ''
+      };
+    });
+
     setRiwayatForm({
       jenis_pajanan: riwayat.jenis_pajanan || '',
       durasi_pajanan: riwayat.durasi_pajanan?.toString() || '',
       apd_disediakan: info.apd_disediakan || '',
       jenis_apd_sendiri: info.jenis_apd_sendiri || '',
-      mutasi_jabatan: info.mutasi_jabatan || []
+      mutasi_jabatan: parsedMutations
     });
     setIsEditRiwayatOpen(true);
   };
@@ -84,7 +145,7 @@ export default function PekerjaDetailPage() {
   const addMutasi = () => {
     setRiwayatForm({
       ...riwayatForm,
-      mutasi_jabatan: [...riwayatForm.mutasi_jabatan, { bagian: '', jabatan: '', tahun: '' }]
+      mutasi_jabatan: [...riwayatForm.mutasi_jabatan, { bagian: '', jabatan: '', tahun_mulai: '', tahun_selesai: '', tahun: '' }]
     });
   };
 
@@ -96,7 +157,18 @@ export default function PekerjaDetailPage() {
 
   const updateMutasi = (index: number, field: string, value: string) => {
     const newMutasi = [...riwayatForm.mutasi_jabatan];
-    newMutasi[index] = { ...newMutasi[index], [field]: value };
+    const updatedItem = { ...newMutasi[index], [field]: value };
+    
+    const tMulai = field === 'tahun_mulai' ? value : (updatedItem.tahun_mulai || '');
+    const tSelesai = field === 'tahun_selesai' ? value : (updatedItem.tahun_selesai || '');
+    
+    if (tMulai) {
+      updatedItem.tahun = `${tMulai} - ${tSelesai || 'Sekarang'}`;
+    } else {
+      updatedItem.tahun = tSelesai ? `- ${tSelesai}` : '';
+    }
+
+    newMutasi[index] = updatedItem;
     setRiwayatForm({ ...riwayatForm, mutasi_jabatan: newMutasi });
   };
 
@@ -540,20 +612,6 @@ export default function PekerjaDetailPage() {
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col lg:flex-row items-center justify-between gap-8">
           {/* Left: Profile Info */}
           <div className="flex items-center gap-6 w-full lg:w-auto">
-            <div className="h-24 w-24 rounded-2xl bg-orange-50 flex items-center justify-center border-4 border-white shadow-sm overflow-hidden relative">
-              {/* Placeholder Avatar - replacing with an icon wrapper */}
-              <div className="w-full h-full rounded-[26px] overflow-hidden bg-slate-100 border border-slate-200 relative">
-                <img
-                  src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${data.nama_lengkap}`}
-                  alt="avatar"
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-              <div className="absolute bottom-[-4px] right-[-4px] bg-[#0ea5e9] rounded-full p-1.5 border-2 border-white text-white">
-                <CheckCircle2 className="h-3 w-3" />
-              </div>
-            </div>
-
             <div>
               <h1 className="text-3xl font-extrabold tracking-tight text-[#1e293b]">{data.nama_lengkap}</h1>
               <p className="text-slate-500 font-medium tracking-wide mt-1 text-sm">No. Kartu Pegawai: {data.nik}</p>
@@ -771,19 +829,31 @@ export default function PekerjaDetailPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-6">
                   <div>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Email Address</p>
-                    <p className="text-sm font-semibold text-slate-700 flex items-center hover:text-[#0ea5e9] transition-colors cursor-pointer"><Mail className="h-3 w-3 mr-1.5 text-slate-400" /> {data.user?.email || '-'}</p>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Telepon / WhatsApp</p>
+                    <p className="text-sm font-semibold text-slate-700 flex items-center hover:text-[#0ea5e9] transition-colors cursor-pointer">
+                      <Phone className="h-3 w-3 mr-1.5 text-slate-400" /> {data.whatsapp || '-'}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Telepon / WhatsApp</p>
-                    <p className="text-sm font-semibold text-slate-700 flex items-center hover:text-[#0ea5e9] transition-colors cursor-pointer"><Phone className="h-3 w-3 mr-1.5 text-slate-400" /> {data.whatsapp || '-'}</p>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Kecamatan</p>
+                    <p className="text-sm font-semibold text-slate-700">
+                      {parseDomisili(data.domisili).kecamatan}
+                    </p>
                   </div>
                 </div>
-                <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Alamat Tinggal</p>
-                  <p className="text-sm font-semibold text-slate-700 leading-relaxed pr-8">
-                    {data.domisili || 'Alamat belum diatur dalam sistem.'}
-                  </p>
+                <div className="space-y-6">
+                  <div>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Kabupaten / Kota</p>
+                    <p className="text-sm font-semibold text-slate-700">
+                      {parseDomisili(data.domisili).kabupaten}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Provinsi / Alamat Tinggal</p>
+                    <p className="text-sm font-semibold text-slate-700 leading-relaxed pr-8">
+                      {parseDomisili(data.domisili).alamat || 'Alamat belum diatur dalam sistem.'}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -898,8 +968,8 @@ export default function PekerjaDetailPage() {
                                       )}
                                     </div>
                                     {r.deskripsi_usaha && (
-                                      <p className="text-[#0ea5e9] text-xs font-bold uppercase tracking-tight flex items-center gap-1 mt-1">
-                                        <ShieldAlert className="h-3 w-3" /> PAJANAN: {r.deskripsi_usaha}
+                                      <p className="text-[#0ea5e9] text-xs font-bold uppercase tracking-tight mt-1">
+                                        PAJANAN: {r.deskripsi_usaha}
                                       </p>
                                     )}
                                   </div>
@@ -914,60 +984,71 @@ export default function PekerjaDetailPage() {
                                   )}
                                 </div>
                                 {(r.jenis_pajanan || r.durasi_pajanan) && (
-                                  <div className="flex gap-3 mt-1.5">
+                                  <div className="flex gap-4 mt-2 mb-4 bg-slate-50/80 p-2.5 rounded-lg border border-slate-100 inline-flex">
                                     {r.jenis_pajanan && (
-                                      <p className="text-slate-500 text-[10px] font-bold uppercase tracking-tight flex items-center gap-1">
-                                        <Activity className="h-2.5 w-2.5 text-[#0ea5e9]" /> JENIS: {r.jenis_pajanan}
+                                      <p className="text-slate-600 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <Activity className="h-3 w-3 text-[#0ea5e9]" /> JENIS: {r.jenis_pajanan}
                                       </p>
                                     )}
                                     {r.durasi_pajanan && (
-                                      <p className="text-slate-500 text-[10px] font-bold uppercase tracking-tight flex items-center gap-1">
-                                        <ClipboardList className="h-2.5 w-2.5 text-[#0ea5e9]" /> DURASI: {r.durasi_pajanan} TAHUN
+                                      <p className="text-slate-600 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 border-l border-slate-200 pl-4">
+                                        <ClipboardList className="h-3 w-3 text-[#0ea5e9]" /> DURASI: {r.durasi_pajanan} TAHUN
                                       </p>
                                     )}
                                   </div>
                                 )}
 
-                                <div className="grid grid-cols-2 gap-4 mb-4">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-5 pb-5 border-b border-slate-100/80">
                                   <div>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Bagian / Jabatan</p>
-                                    <p className="text-sm font-semibold text-slate-700">
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+                                      <Zap className="h-3 w-3 text-slate-400" /> Status Karyawan
+                                    </p>
+                                    <p className="text-xs font-bold text-slate-700 capitalize px-2.5 py-1 bg-slate-100 rounded-lg inline-block">{r.status_pekerjaan || '-'}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+                                      <TenureIcon className="h-3 w-3 text-slate-400" /> Periode Kerja
+                                    </p>
+                                    <p className="text-sm font-semibold text-slate-800">
+                                      {r.tgl_masuk ? format(parseISO(r.tgl_masuk), 'MMM yyyy', {locale: localeID}) : '-'} — {r.tgl_keluar ? format(parseISO(r.tgl_keluar), 'MMM yyyy', {locale: localeID}) : 'Sekarang'}
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+                                      <User className="h-3 w-3 text-slate-400" /> Bagian / Jabatan
+                                    </p>
+                                    <p className="text-sm font-semibold text-slate-800 leading-snug">
                                       {['borongan', 'harian lepas'].includes(r.status_pekerjaan?.toLowerCase()) 
                                         ? 'Pekerja Lapangan / Informal'
                                         : `${r.bagian || '-'} / ${r.jabatan || '-'}`
                                       }
                                     </p>
                                   </div>
-                                  <div>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Periode Kerja</p>
-                                    <p className="text-sm font-semibold text-slate-700">
-                                      {r.tgl_masuk ? format(parseISO(r.tgl_masuk), 'MMM yyyy', {locale: localeID}) : '-'} — {r.tgl_keluar ? format(parseISO(r.tgl_keluar), 'MMM yyyy', {locale: localeID}) : 'Sekarang'}
-                                    </p>
-                                  </div>
-                                  <div>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Status Karyawan</p>
-                                    <p className="text-sm font-semibold text-slate-700">{r.status_pekerjaan || '-'}</p>
-                                  </div>
-                                  {r.nama_agen_penyalur && (
-                                    <div>
-                                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Agen Penyalur</p>
-                                      <p className="text-sm font-semibold text-slate-700">{r.nama_agen_penyalur}</p>
-                                    </div>
-                                  )}
-                                  {(['Borongan', 'Harian Lepas'].includes(r.status_pekerjaan)) && (
-                                    <div>
-                                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Lokasi Proyek</p>
-                                      <p className="text-sm font-semibold text-slate-700">
-                                        {(() => {
-                                          try {
-                                            const info = typeof r.informal_data === 'string' ? JSON.parse(r.informal_data) : r.informal_data;
-                                            return Array.isArray(info?.lokasi_proyek) ? info.lokasi_proyek.join(', ') : info?.lokasi_proyek || '-';
-                                          } catch(e) { return '-'; }
-                                        })()}
-                                      </p>
-                                    </div>
-                                  )}
                                 </div>
+
+                                {(r.nama_agen_penyalur || (['Borongan', 'Harian Lepas'].includes(r.status_pekerjaan))) && (
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 bg-slate-50/60 p-3 rounded-xl border border-slate-100">
+                                    {r.nama_agen_penyalur && (
+                                      <div>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Agen Penyalur</p>
+                                        <p className="text-xs font-semibold text-slate-700">{r.nama_agen_penyalur}</p>
+                                      </div>
+                                    )}
+                                    {([ 'Borongan', 'Harian Lepas' ].includes(r.status_pekerjaan)) && (
+                                      <div>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Lokasi Proyek</p>
+                                        <p className="text-xs font-semibold text-slate-700">
+                                          {(() => {
+                                            try {
+                                              const info = typeof r.informal_data === 'string' ? JSON.parse(r.informal_data) : r.informal_data;
+                                              return Array.isArray(info?.lokasi_proyek) ? info.lokasi_proyek.join(', ') : info?.lokasi_proyek || '-';
+                                            } catch(e) { return '-'; }
+                                          })()}
+                                        </p>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
 
                                 {/* MUTASI JABATAN (Admin Detail Modal) */}
                                 {(() => {
@@ -1150,12 +1231,7 @@ export default function PekerjaDetailPage() {
                                         </div>
 
                                         <div className="space-y-3">
-                                          <div>
-                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Hasil Diagnosa</p>
-                                            <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                                              <p className="text-xs text-slate-600 leading-relaxed italic">{m.hasil_diagnosis || '-'}</p>
-                                            </div>
-                                          </div>
+
                                           {m.rekomendasi && (
                                             <div>
                                               <p className="text-[10px] font-bold text-[#0ea5e9] uppercase tracking-widest mb-1">Rekomendasi Dokter</p>
@@ -1216,10 +1292,7 @@ export default function PekerjaDetailPage() {
                                             </span>
                                         </div>
                                         <div className="mt-2 space-y-2">
-                                          <div>
-                                            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Hasil Diagnosa</p>
-                                            <p className="text-[11px] text-slate-600 italic leading-relaxed">{m.hasil_diagnosis || '-'}</p>
-                                          </div>
+
                                           {m.rekomendasi && (
                                             <div>
                                               <p className="text-[9px] font-bold text-[#0ea5e9] uppercase tracking-widest mb-1">Rekomendasi Dokter</p>
@@ -1443,12 +1516,7 @@ export default function PekerjaDetailPage() {
                           </div>
 
                           <div className="space-y-4">
-                            <div>
-                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Hasil Diagnosa</p>
-                              <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 group-hover:border-[#0ea5e9]/20 transition-colors">
-                                <p className="text-xs text-slate-600 leading-relaxed italic">{m.hasil_diagnosis || '-'}</p>
-                              </div>
-                            </div>
+
                             {m.rekomendasi && (
                               <div>
                                 <p className="text-[10px] font-bold text-[#0ea5e9] uppercase tracking-widest mb-1">Rekomendasi Dokter</p>
@@ -1610,14 +1678,14 @@ export default function PekerjaDetailPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left border-collapse">
               <thead>
-                <tr className="bg-white border-b-2 border-slate-100">
-                  <th className="px-10 py-6 text-[11px] font-extrabold text-slate-800 uppercase tracking-widest w-[35%]">Identitas Pekerjaan</th>
-                  <th className="px-8 py-6 text-[11px] font-extrabold text-slate-800 uppercase tracking-widest w-[20%] text-center">Profil Pajanan</th>
-                  <th className="px-8 py-6 text-[11px] font-extrabold text-slate-800 uppercase tracking-widest w-[30%]">Alat Pelindung Diri (APD)</th>
-                  <th className="px-10 py-6 text-[11px] font-extrabold text-slate-800 uppercase tracking-widest w-[15%] text-right">Durasi Kerja</th>
+                <tr className="bg-slate-50/80 border-b border-slate-200">
+                  <th className="px-10 py-5 text-[11px] font-extrabold text-slate-800 uppercase tracking-widest w-[35%] border-r border-slate-200">Identitas Pekerjaan</th>
+                  <th className="px-8 py-5 text-[11px] font-extrabold text-slate-800 uppercase tracking-widest w-[20%] text-center border-r border-slate-200">Profil Pajanan</th>
+                  <th className="px-8 py-5 text-[11px] font-extrabold text-slate-800 uppercase tracking-widest w-[30%] border-r border-slate-200">Alat Pelindung Diri (APD)</th>
+                  <th className="px-10 py-5 text-[11px] font-extrabold text-slate-800 uppercase tracking-widest w-[15%] text-center">Durasi Kerja</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-200">
                 {data.riwayat_pekerja?.some((r: any) => r.jenis_pajanan || r.durasi_pajanan || r.informal_data) ? (
                   data.riwayat_pekerja.map((r: any, idx: number) => {
                     const info = typeof r.informal_data === 'string' ? JSON.parse(r.informal_data || '{}') : (r.informal_data || {});
@@ -1630,7 +1698,7 @@ export default function PekerjaDetailPage() {
                     return (
                       <tr key={idx}>
                         {/* Column 1: Company & Refined Mutation Timeline */}
-                        <td className="px-10 py-10 align-top">
+                        <td className="px-10 py-10 align-top border-r border-slate-200">
                           <div className="flex flex-col">
                             <p className="font-extrabold text-[#1e293b] text-[17px] tracking-tight">{r.nama_perusahaan}</p>
                             <div className="flex items-center gap-2 mt-2">
@@ -1660,7 +1728,7 @@ export default function PekerjaDetailPage() {
                         </td>
 
                         {/* Column 2: Exposure Profiles */}
-                        <td className="px-8 py-10 align-middle">
+                        <td className="px-8 py-10 align-middle border-r border-slate-200">
                           <div className="flex flex-wrap justify-center gap-3">
                             {r.jenis_pajanan ? r.jenis_pajanan.split(',').map((p: string, pIdx: number) => (
                               <div key={pIdx} className="flex items-center gap-2 px-4 py-2 bg-amber-50/50 text-amber-700 rounded-2xl border border-amber-100">
@@ -1673,7 +1741,7 @@ export default function PekerjaDetailPage() {
                         </td>
 
                         {/* Column 3: PPE (APD) Analysis */}
-                        <td className="px-8 py-10 align-middle">
+                        <td className="px-8 py-10 align-middle border-r border-slate-200">
                           <div className="space-y-6">
                             {apdDisediakan && (
                               <div className="flex flex-col gap-2">
@@ -1709,9 +1777,9 @@ export default function PekerjaDetailPage() {
                         </td>
 
                         {/* Column 4: Tenure Duration */}
-                        <td className="px-10 py-10 align-middle text-right">
-                          <div className="inline-flex flex-col items-end">
-                            <div className="flex flex-col items-end min-w-[110px] pr-4">
+                        <td className="px-10 py-10 align-middle text-center">
+                          <div className="inline-flex flex-col items-center">
+                            <div className="flex flex-col items-center">
                               <span className="text-[36px] font-black leading-none text-[#0ea5e9]">{r.durasi_pajanan || 0}</span>
                               <span className="text-[11px] font-black text-slate-500 uppercase tracking-widest mt-1">TAHUN</span>
                             </div>
@@ -1852,7 +1920,7 @@ export default function PekerjaDetailPage() {
                 ) : (
                   riwayatForm.mutasi_jabatan.map((m, idx) => (
                     <div key={idx} className="grid grid-cols-12 gap-2 items-end bg-slate-50/50 p-3 rounded-xl border border-slate-100">
-                      <div className="col-span-4 space-y-1">
+                      <div className="col-span-3 space-y-1">
                         <label className="text-[8px] font-bold text-slate-400 uppercase">Bagian</label>
                         <input 
                           className="w-full h-8 px-2 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold outline-none focus:ring-1 focus:ring-blue-200"
@@ -1860,7 +1928,7 @@ export default function PekerjaDetailPage() {
                           onChange={(e) => updateMutasi(idx, 'bagian', e.target.value)}
                         />
                       </div>
-                      <div className="col-span-4 space-y-1">
+                      <div className="col-span-3 space-y-1">
                         <label className="text-[8px] font-bold text-slate-400 uppercase">Jabatan</label>
                         <input 
                           className="w-full h-8 px-2 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold outline-none focus:ring-1 focus:ring-blue-200"
@@ -1868,13 +1936,22 @@ export default function PekerjaDetailPage() {
                           onChange={(e) => updateMutasi(idx, 'jabatan', e.target.value)}
                         />
                       </div>
-                      <div className="col-span-3 space-y-1">
-                        <label className="text-[8px] font-bold text-slate-400 uppercase">Tahun</label>
+                      <div className="col-span-2 space-y-1">
+                        <label className="text-[8px] font-bold text-slate-400 uppercase">Thn Mulai</label>
                         <input 
                           className="w-full h-8 px-2 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold outline-none focus:ring-1 focus:ring-blue-200"
-                          placeholder="2024"
-                          value={m.tahun}
-                          onChange={(e) => updateMutasi(idx, 'tahun', e.target.value)}
+                          placeholder="2019"
+                          value={m.tahun_mulai || ''}
+                          onChange={(e) => updateMutasi(idx, 'tahun_mulai', e.target.value)}
+                        />
+                      </div>
+                      <div className="col-span-3 space-y-1">
+                        <label className="text-[8px] font-bold text-slate-400 uppercase">Thn Selesai</label>
+                        <input 
+                          className="w-full h-8 px-2 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold outline-none focus:ring-1 focus:ring-blue-200"
+                          placeholder="Sekarang"
+                          value={m.tahun_selesai || ''}
+                          onChange={(e) => updateMutasi(idx, 'tahun_selesai', e.target.value)}
                         />
                       </div>
                       <div className="col-span-1 pb-0.5">

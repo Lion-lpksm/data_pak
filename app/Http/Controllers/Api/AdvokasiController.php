@@ -28,10 +28,12 @@ class AdvokasiController extends Controller
         $stats = $this->advokasiService->getStats($includeWorkers, $hazard, $jenisKasus);
         
         return response()->json([
-            'status'  => 'success',
-            'summary' => $stats['summary'],
-            'total'   => $stats['summary']['total']['count'] ?? 0,
-            'data'    => $stats['data'],
+            'status'        => 'success',
+            'summary'       => $stats['summary'],
+            'total'         => $stats['summary']['total']['count'] ?? 0,
+            'data'          => $stats['data'],
+            'monthly_trend' => $stats['monthly_trend'] ?? [],
+            'yearly_trend'  => $stats['yearly_trend'] ?? [],
         ]);
     }
 
