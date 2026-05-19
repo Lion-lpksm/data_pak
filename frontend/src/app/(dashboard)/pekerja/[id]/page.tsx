@@ -587,14 +587,14 @@ export default function PekerjaDetailPage() {
                     : (currentJob?.bagian || currentJob?.jabatan || 'PEKERJA')}
                 </span>
 
-                {/* Status Keanggotaan Organisasi Badge */}
+                {/* Status Keanggotaan Serikat Badge */}
                 <span className={`px-3 py-1 rounded-md tracking-widest uppercase flex items-center ${
                   data.anggota_organisasi 
                     ? 'bg-emerald-100 text-emerald-700' 
                     : 'bg-slate-100 text-slate-600'
                 }`}>
                   <User className="h-2.5 w-2.5 mr-1" />
-                  {data.anggota_organisasi ? 'Anggota Organisasi' : 'Bukan Anggota'}
+                  {data.anggota_organisasi ? 'Anggota Serikat' : 'Bukan Anggota'}
                 </span>
                 
                 {/* Hanya tampilkan status jika tidak sama dengan label pertama */}

@@ -453,7 +453,11 @@ export default function FormDetailMedis({ data, onChange }: FormDetailMedisProps
                         onValueChange={v => updatePemeriksaan(idx, 'status_kesehatan', v)}
                       >
                         <SelectTrigger className="bg-white border-gray-300 h-10">
-                          <SelectValue placeholder="Pilih Status" />
+                          <SelectValue placeholder="Pilih Status">
+                            {(m.status_kesehatan || 'sehat') === 'sehat_dengan_catatan' ? 'Sehat dengan Catatan' :
+                             (m.status_kesehatan || 'sehat') === 'tidak_sehat' ? 'Tidak Sehat' :
+                             'Sehat'}
+                          </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="sehat">Sehat</SelectItem>
@@ -489,17 +493,8 @@ export default function FormDetailMedis({ data, onChange }: FormDetailMedisProps
                       )}
                     </div>
 
-                    {/* Bottom: Rekomendasi & Hasil Diagnosis (Full Width) */}
+                    {/* Bottom: Rekomendasi (Full Width) */}
                     <div className="space-y-4 md:col-span-2 border-t border-gray-100 pt-4 mt-2">
-                      <div className="space-y-2">
-                        <Label className="text-gray-600">Hasil Diagnosis</Label>
-                        <Textarea
-                          placeholder="Ringkasan hasil diagnosis dari dokter..."
-                          value={m.hasil_diagnosis || ''}
-                          onChange={e => updatePemeriksaan(idx, 'hasil_diagnosis', e.target.value)}
-                          className="bg-white border-gray-300 focus:ring-1 focus:ring-blue-500 min-h-[80px] resize-none"
-                        />
-                      </div>
                       <div className="space-y-2">
                         <Label className="text-gray-600">Rekomendasi / Saran Dokter</Label>
                         <Textarea

@@ -46,47 +46,40 @@ const stepConfig: Record<string, {
   border: string;
   shortLabel: string;  // shown on X-axis (compact)
 }> = {
-  riwayat_pajanan: {
+  'Faktor Fisika': {
     bar: '#f59e0b',        // amber
     light: 'bg-amber-50',
     text: 'text-amber-600',
     border: 'border-amber-200',
-    shortLabel: 'Riwayat\nPajanan',
+    shortLabel: 'Faktor\nFisika',
   },
-  persetujuan_dokter: {
+  'Faktor Kimia': {
     bar: '#06b6d4',        // cyan
     light: 'bg-cyan-50',
     text: 'text-cyan-600',
     border: 'border-cyan-200',
-    shortLabel: 'Eval.\nDokter',
+    shortLabel: 'Faktor\nKimia',
   },
-  perusahaan_lapor: {
+  'Faktor Biologi': {
     bar: '#3b82f6',        // blue
     light: 'bg-blue-50',
     text: 'text-blue-600',
     border: 'border-blue-200',
-    shortLabel: 'Laporan\nPerusahaan',
+    shortLabel: 'Faktor\nBiologi',
   },
-  penetapan_pak: {
+  'Faktor Ergonomi': {
     bar: '#8b5cf6',        // violet
     light: 'bg-violet-50',
     text: 'text-violet-600',
     border: 'border-violet-200',
-    shortLabel: 'Penetapan\nPAK',
+    shortLabel: 'Faktor\nErgonomi',
   },
-  kompensasi_bpjstk: {
-    bar: '#10b981',        // emerald
-    light: 'bg-emerald-50',
-    text: 'text-emerald-600',
-    border: 'border-emerald-200',
-    shortLabel: 'Klaim\nJKK BPJS',
-  },
-  rehabilitasi_bpjskes: {
+  'Faktor Psikososial': {
     bar: '#f43f5e',        // rose
     light: 'bg-rose-50',
     text: 'text-rose-600',
     border: 'border-rose-200',
-    shortLabel: 'Rehabilitasi\nMedik',
+    shortLabel: 'Faktor\nPsikososial',
   },
 };
 
@@ -133,7 +126,7 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: any[] 
           {d.label}
         </p>
         <p className="text-2xl font-extrabold text-[#0f172a]">{d.jumlah}</p>
-        <p className="text-[11px] text-slate-400 font-medium">pekerja selesai</p>
+        <p className="text-[11px] text-slate-400 font-medium">pekerja terpajan</p>
       </div>
     );
   }
@@ -182,14 +175,14 @@ export default function AdvokasiBarChart() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
-  const [hazardFilter, setHazardFilter] = useState<string>('all');
+  const [caseTypeFilter, setCaseTypeFilter] = useState<string>('all');
 
-  const fetchStats = useCallback(async (withWorkers = false, currentHazard = 'all') => {
+  const fetchStats = useCallback(async (withWorkers = false, currentCaseType = 'all') => {
     if (!withWorkers) setLoading(true);
     try {
       const params: any = { include_workers: withWorkers };
-      if (currentHazard !== 'all') {
-        params.hazard = currentHazard;
+      if (currentCaseType !== 'all') {
+        params.jenis_kasus = currentCaseType;
       }
       const res = await api.get('/advokasi/stats', { params });
       if (res.data.status === 'success') {
@@ -205,8 +198,8 @@ export default function AdvokasiBarChart() {
   }, []);
 
   useEffect(() => {
-    fetchStats(false, hazardFilter); // Initial load without workers
-  }, [fetchStats, hazardFilter]);
+    fetchStats(false, caseTypeFilter); // Initial load without workers
+  }, [fetchStats, caseTypeFilter]);
 
   const toggleStep = async (key: string) => {
     if (expandedKey === key) {
@@ -218,7 +211,7 @@ export default function AdvokasiBarChart() {
     const step = stats.find(s => s.key === key);
     if (step && step.jumlah > 0 && (!step.pekerja || step.pekerja.length === 0)) {
       toast.loading('Memuat daftar pekerja...', { id: 'fetch-workers' });
-      await fetchStats(true, hazardFilter);
+      await fetchStats(true, caseTypeFilter);
       toast.dismiss('fetch-workers');
     }
     
@@ -233,23 +226,21 @@ export default function AdvokasiBarChart() {
       {/* ── Chart header ── */}
       <div className="flex justify-between items-start mb-5">
         <div>
-          <h2 className="text-[17px] font-bold text-[#0f172a]">Tren Status Advokasi</h2>
+          <h2 className="text-[17px] font-bold text-[#0f172a]">Tren Hazard Pajanan</h2>
           <p className="text-sm text-[#64748b] mt-1">
-            Jumlah pekerja yang telah menyelesaikan setiap tahap proses
+            Distribusi jumlah pekerja berdasarkan 5 faktor hazard pajanan
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <Select value={hazardFilter} onValueChange={v => setHazardFilter(v || 'all')}>
+          <Select value={caseTypeFilter} onValueChange={v => setCaseTypeFilter(v || 'all')}>
             <SelectTrigger className="h-8 text-xs font-bold bg-white w-[140px] focus:ring-0 focus:ring-offset-0">
-              <SelectValue placeholder="Pilih Hazard" />
+              <SelectValue placeholder="Pilih Kategori" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Hazard</SelectItem>
-              <SelectItem value="Faktor Fisika">Faktor Fisika</SelectItem>
-              <SelectItem value="Faktor Kimia">Faktor Kimia</SelectItem>
-              <SelectItem value="Faktor Biologi">Faktor Biologi</SelectItem>
-              <SelectItem value="Faktor Ergonomi">Faktor Ergonomi</SelectItem>
-              <SelectItem value="Faktor Psikososial">Faktor Psikososial</SelectItem>
+              <SelectItem value="all">Semua Kasus</SelectItem>
+              <SelectItem value="PAK">PAK</SelectItem>
+              <SelectItem value="K3">K3</SelectItem>
+              <SelectItem value="PHK">PHK</SelectItem>
             </SelectContent>
           </Select>
           <div className="flex items-center gap-2">
@@ -368,7 +359,7 @@ export default function AdvokasiBarChart() {
               <div className="flex items-center gap-2">
                 <Users className={`h-4 w-4 ${cfg.text}`} />
                 <span className={`text-[12px] font-bold ${cfg.text} uppercase tracking-wider`}>
-                  {expandedStep.label} — {expandedStep.jumlah} Pekerja Selesai
+                  {expandedStep.label} — {expandedStep.jumlah} Pekerja Terpajan
                 </span>
               </div>
               <Link
@@ -382,7 +373,7 @@ export default function AdvokasiBarChart() {
             {/* Worker rows */}
             {expandedStep.pekerja.length === 0 ? (
               <p className="text-xs text-slate-400 italic py-3 text-center">
-                Belum ada pekerja yang menyelesaikan tahap ini.
+                Belum ada pekerja yang terpajan hazard ini.
               </p>
             ) : (
               <div className="max-h-[180px] overflow-y-auto pr-1">

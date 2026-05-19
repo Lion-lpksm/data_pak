@@ -24,7 +24,8 @@ class AdvokasiController extends Controller
     {
         $includeWorkers = filter_var($request->query('include_workers', false), FILTER_VALIDATE_BOOLEAN);
         $hazard = $request->query('hazard', null);
-        $stats = $this->advokasiService->getStats($includeWorkers, $hazard);
+        $jenisKasus = $request->query('jenis_kasus', null);
+        $stats = $this->advokasiService->getStats($includeWorkers, $hazard, $jenisKasus);
         
         return response()->json([
             'status'  => 'success',

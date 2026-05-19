@@ -18,7 +18,7 @@ class AdvokasiService
      * @param string|null $hazard Optional hazard/exposure filter
      * @return array
      */
-    public function getStats(bool $includeWorkers = false, ?string $hazard = null): array
+    public function getStats(bool $includeWorkers = false, ?string $hazard = null, ?string $jenisKasus = null): array
     {
         $now = now();
         $startOfThisMonth = $now->copy()->startOfMonth();
@@ -29,6 +29,10 @@ class AdvokasiService
             $baseQuery->whereHas('pekerja.riwayatPekerja', function ($q) use ($hazard) {
                 $q->where('jenis_pajanan', 'LIKE', '%' . $hazard . '%');
             });
+        }
+
+        if ($jenisKasus) {
+            $baseQuery->where('jenis_kasus', $jenisKasus);
         }
 
         $totalAll = (clone $baseQuery)->count();
@@ -60,23 +64,29 @@ class AdvokasiService
         ];
 
         $steps = [
-            ['key' => 'riwayat_pajanan', 'label' => 'Riwayat Pajanan', 'column' => 'riwayat_pajanan'],
-            ['key' => 'persetujuan_dokter', 'label' => 'Evaluasi Dokter Okupasi', 'column' => 'persetujuan_dokter'],
-            ['key' => 'perusahaan_lapor', 'label' => 'Laporan Perusahaan', 'column' => 'perusahaan_lapor'],
-            ['key' => 'penetapan_pak', 'label' => 'Penetapan PAK', 'column' => 'penetapan_pak'],
-            ['key' => 'kompensasi_bpjstk', 'label' => 'Klaim JKK BPJS', 'column' => 'kompensasi_bpjstk'],
-            ['key' => 'rehabilitasi_bpjskes', 'label' => 'Rehabilitasi Medik', 'column' => 'rehabilitasi_bpjskes'],
+            ['key' => 'Faktor Fisika', 'label' => 'Faktor Fisika'],
+            ['key' => 'Faktor Kimia', 'label' => 'Faktor Kimia'],
+            ['key' => 'Faktor Biologi', 'label' => 'Faktor Biologi'],
+            ['key' => 'Faktor Ergonomi', 'label' => 'Faktor Ergonomi'],
+            ['key' => 'Faktor Psikososial', 'label' => 'Faktor Psikososial'],
         ];
 
         $results = [];
         foreach ($steps as $step) {
-            $col = $step['column'];
-            $query = StatusAdvokasi::where($col, true);
+            $hz = $step['key'];
+            $query = StatusAdvokasi::whereNotNull('jenis_kasus')
+                ->whereHas('pekerja.riwayatPekerja', function ($q) use ($hz) {
+                    $q->where('jenis_pajanan', 'LIKE', '%' . $hz . '%');
+                });
             
             if ($hazard) {
                 $query->whereHas('pekerja.riwayatPekerja', function ($q) use ($hazard) {
                     $q->where('jenis_pajanan', 'LIKE', '%' . $hazard . '%');
                 });
+            }
+
+            if ($jenisKasus) {
+                $query->where('jenis_kasus', $jenisKasus);
             }
             
             $count = $query->count();
