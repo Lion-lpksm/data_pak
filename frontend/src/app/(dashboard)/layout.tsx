@@ -94,7 +94,7 @@ export default function DashboardLayout({
             // Tambahkan timeout agar tidak hang selamanya jika server bermasalah
             const mePromise = api.get('/me');
             const timeoutPromise = new Promise((_, reject) => 
-              setTimeout(() => reject(new Error('Timeout')), 5000)
+              setTimeout(() => reject(new Error('Timeout')), 15000)
             );
 
             const res = await Promise.race([mePromise, timeoutPromise]) as any;
@@ -111,12 +111,15 @@ export default function DashboardLayout({
             }
           } catch (err: any) {
             console.error('[Layout] Auth verification failed:', err.message);
-            if (err.response?.status === 401 || err.message === 'Timeout') {
-              console.warn('[Layout] Session invalid or timeout. Clearing state.');
+            if (err.response?.status === 401) {
+              console.warn('[Layout] Session invalid (401). Clearing state.');
               localStorage.removeItem('user');
               Cookies.remove('auth_token', { path: '/' });
               userData = null;
               if (isMounted) setUser(null);
+            } else if (err.message === 'Timeout') {
+              console.warn('[Layout] Verification timeout. Relying on cached session.');
+              // Biarkan session tetap aktif menggunakan data cache localStorage agar user tidak ditendang keluar
             }
           }
         }
