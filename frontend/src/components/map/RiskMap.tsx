@@ -222,23 +222,24 @@ export const RiskMap: React.FC<RiskMapProps> = ({ onProvinceClick }) => {
         {/* Header Box */}
         <div className="p-2 sm:p-2.5 border-b-[3px] border-black flex items-center justify-center">
           <h2 className="text-center font-black text-[11px] sm:text-xs uppercase leading-tight tracking-wide text-black">
-            MAP OF ASBESTOS EXPOSURE RISK<br/>BASED ON ASBESTOS ROOF USAGE AND<br/>POPULATION DENSITY IN INDONESIA
+            MAP OF ASBESTOS EXPOSURE RISK<br/>BASED ON ASBESTOS ROOF USAGE,<br/>POPULATION DENSITY, AND<br/>EARTHQUAKE POTENTIAL IN INDONESIA
           </h2>
         </div>
 
         {/* Info Box */}
         <div className="p-2 sm:p-2.5 border-b-[3px] border-black text-center space-y-1.5">
-          <p className="font-bold text-[10px] sm:text-[11px] leading-tight text-black">
-            The Risk of Asbestos Exposure<br/>Based on Asbestos Roof Usage<br/>and Population Density
-          </p>
-          <div className="text-[10px] sm:text-[11px] text-black space-y-1.5 font-bold leading-tight">
+          <div className="text-[10px] sm:text-[11px] text-black space-y-2.5 font-bold leading-tight">
             <p>
-              Very High Risk Provinces:<br/>
-              North Sumatra, Lampung, Riau<br/>Islands, DKI Jakarta, West Java,<br/>Banten, Central Java, East Java,<br/>Bali, and West Nusa Tenggara
+              Very high Risk Provinces:<br/>
+              <span className="font-normal text-slate-700">
+                DKI Jakarta, West Java, DI Yogyakarta, East Java, Banten, Bali, and West Nusa Tenggara
+              </span>
             </p>
             <p>
               High Risk Provinces:<br/>
-              Bangka Belitung Islands, DI Yogyakarta,<br/>South Sulawesi
+              <span className="font-normal text-slate-700">
+                North Sumatra, Bengkulu, and Lampung, and Central Java
+              </span>
             </p>
           </div>
         </div>
