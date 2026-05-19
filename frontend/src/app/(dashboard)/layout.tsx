@@ -761,7 +761,7 @@ export default function DashboardLayout({
                         }
                       }}
                       className={cn(
-                        "py-1.5 text-[9px] font-black rounded-lg transition-all cursor-pointer",
+                        "py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold rounded-xl transition-all cursor-pointer",
                         activeTab === tab
                           ? "bg-white text-slate-800 shadow-sm border border-slate-200/50"
                           : "text-slate-400 hover:text-slate-700"
