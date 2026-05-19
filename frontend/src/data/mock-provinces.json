@@ -5138,7 +5138,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Jawa Tengah",
         "province_id": 3329,
-        "risk_level": "High"
+        "risk_level": "Very High"
       }
     },
     {
@@ -32444,7 +32444,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Sumatera Selatan",
         "province_id": 16,
-        "risk_level": "Very High"
+        "risk_level": "Medium"
       }
     },
     {
@@ -33600,7 +33600,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Lampung",
         "province_id": 18,
-        "risk_level": "High"
+        "risk_level": "Very High"
       }
     },
     {
