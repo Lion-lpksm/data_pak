@@ -232,13 +232,13 @@ export const RiskMap: React.FC<RiskMapProps> = ({ onProvinceClick }) => {
             <p>
               Very high Risk Provinces:<br/>
               <span className="font-normal text-slate-700">
-                DKI Jakarta, West Java, DI Yogyakarta, East Java, Banten, Bali, and West Nusa Tenggara
+                DKI Jakarta, West Java, DI Yogyakarta, East Java, Banten, Bali, West Nusa Tenggara, North Sumatra, and South Sumatra
               </span>
             </p>
             <p>
               High Risk Provinces:<br/>
               <span className="font-normal text-slate-700">
-                North Sumatra, Bengkulu, and Lampung, and Central Java
+                Lampung and Central Java
               </span>
             </p>
           </div>

@@ -20519,7 +20519,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Riau",
         "province_id": 14,
-        "risk_level": "Very Low"
+        "risk_level": "Medium"
       }
     },
     {
@@ -28984,7 +28984,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Sumatera Utara",
         "province_id": 12,
-        "risk_level": "High"
+        "risk_level": "Very High"
       }
     },
     {
@@ -29589,7 +29589,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Kep. Bangka Belitung",
         "province_id": 19,
-        "risk_level": "Very Low"
+        "risk_level": "Medium"
       }
     },
     {
@@ -32444,7 +32444,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Sumatera Selatan",
         "province_id": 16,
-        "risk_level": "Medium"
+        "risk_level": "Very High"
       }
     },
     {
@@ -34113,7 +34113,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Bengkulu",
         "province_id": 17,
-        "risk_level": "High"
+        "risk_level": "Medium"
       }
     },
     {
@@ -34914,7 +34914,7 @@
         "SUMBER": "Peta Dasar BAKOSURTANAL Skala 1 : 250.000",
         "province_name": "Di. Aceh",
         "province_id": 11,
-        "risk_level": "Medium"
+        "risk_level": "Low"
       }
     }
   ]
