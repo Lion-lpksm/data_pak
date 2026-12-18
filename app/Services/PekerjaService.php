@@ -49,6 +49,17 @@ class PekerjaService
         $serikat = $isPengurus ? ($data['serikat'] ?? null) : null;
 
         if ($user) {
+            if (!empty($data['email']) && $data['email'] !== $user->email) {
+                $emailExists = User::where('email', $data['email'])
+                    ->where('id', '!=', $user->id)
+                    ->exists();
+                if ($emailExists) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'email' => ['Email sudah digunakan oleh akun lain.'],
+                    ]);
+                }
+            }
+
             $updateData = [
                 'nama'     => $data['nama_lengkap'],
                 'whatsapp' => $data['whatsapp'] ?? $user->whatsapp,

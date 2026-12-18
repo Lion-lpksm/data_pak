@@ -227,15 +227,15 @@ export default function FormDetailMedis({ data, onChange }: FormDetailMedisProps
 
       {/* ---------------- BAGIAN 2: RIWAYAT PEMERIKSAAN / MCU ---------------- */}
       <Card className="border border-gray-200 shadow-sm rounded-xl overflow-hidden">
-        <CardHeader className="p-6 bg-gray-50 border-b border-gray-200">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-white border border-gray-200 shadow-sm rounded-lg flex items-center justify-center">
+        <CardHeader className="p-4 sm:p-6 bg-gray-50 border-b border-gray-200">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-3">
+              <div className="p-2.5 bg-white border border-gray-200 shadow-sm rounded-lg flex items-center justify-center shrink-0">
                 <HeartPulse className="w-6 h-6 text-blue-500" />
               </div>
-              <div>
-                <CardTitle className="text-xl font-bold text-gray-900">Riwayat Pemeriksaan / MCU</CardTitle>
-                <CardDescription className="text-sm text-gray-500 mt-1">
+              <div className="min-w-0">
+                <CardTitle className="text-lg sm:text-xl font-bold text-gray-900">Riwayat Pemeriksaan / MCU</CardTitle>
+                <CardDescription className="text-xs sm:text-sm text-gray-500 mt-1">
                   Tambahkan riwayat pemeriksaan kesehatan atau MCU yang pernah Anda jalani
                 </CardDescription>
               </div>
@@ -245,7 +245,7 @@ export default function FormDetailMedis({ data, onChange }: FormDetailMedisProps
               variant="outline"
               size="sm"
               onClick={addPemeriksaan}
-              className="bg-white border-blue-200 text-blue-600 hover:bg-blue-50"
+              className="w-full sm:w-auto shrink-0 bg-white border-blue-200 text-blue-600 hover:bg-blue-50"
             >
               Tambah Pemeriksaan
             </Button>
